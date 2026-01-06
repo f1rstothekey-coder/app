@@ -280,6 +280,26 @@ export default function GamePage() {
                     Start Game
                   </Button>
                   
+                  <div className="grid grid-cols-2 gap-3">
+                    <Button
+                      variant="outline"
+                      className="rounded-xl h-12"
+                      onClick={() => setShowLeaderboard(true)}
+                    >
+                      <Trophy className="mr-2 h-4 w-4" />
+                      Leaderboard
+                    </Button>
+                    
+                    <Button
+                      variant="outline"
+                      className="rounded-xl h-12"
+                      onClick={() => setShowProfile(true)}
+                    >
+                      <User className="mr-2 h-4 w-4" />
+                      Profile
+                    </Button>
+                  </div>
+                  
                   <Button
                     variant="outline"
                     className="w-full rounded-xl text-base h-12"
