@@ -302,7 +302,7 @@ export const MAPS = {
         x: width * 0.5,
         y: height * 0.25,
         width: 15,
-        height: 100,
+        height: height * 0.25, // Relative height
         options: { chamfer: { radius: 5 } }
       },
       {
@@ -310,14 +310,14 @@ export const MAPS = {
         x: width * 0.5,
         y: height * 0.75,
         width: 15,
-        height: 100,
+        height: height * 0.25, // Relative height
         options: { chamfer: { radius: 5 } }
       },
       {
         type: 'rectangle',
         x: width * 0.25,
         y: height * 0.5,
-        width: 100,
+        width: width * 0.2, // Relative width
         height: 15,
         options: { chamfer: { radius: 5 } }
       },
@@ -325,7 +325,7 @@ export const MAPS = {
         type: 'rectangle',
         x: width * 0.75,
         y: height * 0.5,
-        width: 100,
+        width: width * 0.2, // Relative width
         height: 15,
         options: { chamfer: { radius: 5 } }
       }
@@ -628,7 +628,7 @@ export const MAPS = {
         x: width * 0.5,
         y: height * 0.35,
         width: 15,
-        height: 80,
+        height: height * 0.2, // Relative height
         options: { chamfer: { radius: 5 } }
       },
       {
@@ -636,7 +636,7 @@ export const MAPS = {
         x: width * 0.5,
         y: height * 0.65,
         width: 15,
-        height: 80,
+        height: height * 0.2, // Relative height
         options: { chamfer: { radius: 5 } }
       }
     ]
