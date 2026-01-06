@@ -143,6 +143,8 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
     player2MarbleRef.current = player2Marble;
 
     console.log('Created marbles with colors:', { player1Color, player2Color });
+    console.log('Player 1 Marble ID:', player1Marble.id);
+    console.log('Player 2 Marble ID:', player2Marble.id);
 
     // Add all bodies to the world
     World.add(engine.world, [...walls, ...obstacles, player1Marble, player2Marble]);
