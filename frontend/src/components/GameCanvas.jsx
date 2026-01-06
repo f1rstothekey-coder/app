@@ -15,6 +15,7 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
   const [isDragging, setIsDragging] = useState(false);
   const [aimVector, setAimVector] = useState({ x: 0, y: 0 });
   const [dragStart, setDragStart] = useState(null);
+  const lastShotPlayerRef = useRef(null); // Track who made the last shot
 
   useEffect(() => {
     if (!canvasRef.current) return;
