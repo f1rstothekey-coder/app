@@ -247,7 +247,7 @@ export const ACHIEVEMENTS = {
     description: 'Unlock all maps',
     icon: '🗺️',
     reward: { type: 'trail', value: 'rainbow' },
-    check: (stats, unlockedMaps) => unlockedMaps.length >= 6
+    check: (stats, unlockedMaps) => unlockedMaps.length >= Object.keys(MAP_UNLOCK_REQUIREMENTS).length
   }
 };
 
