@@ -422,13 +422,22 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
       
       {/* Turn Indicator */}
       {gameState === 'playing' && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 px-6 py-2 rounded-full bg-card/90 backdrop-blur-sm shadow-md border border-border">
-          <p className="text-sm font-medium">
-            <span className={currentPlayer === 1 ? 'text-primary' : 'text-secondary'}>
-              Player {currentPlayer}&apos;s Turn
-            </span>
-          </p>
-        </div>
+        <>
+          <div className="absolute top-4 left-1/2 -translate-x-1/2 px-6 py-2 rounded-full bg-card/90 backdrop-blur-sm shadow-md border border-border">
+            <p className="text-sm font-medium">
+              <span className={currentPlayer === 1 ? 'text-primary' : 'text-secondary'}>
+                Player {currentPlayer}&apos;s Turn
+              </span>
+            </p>
+          </div>
+          
+          {/* Map Name Badge */}
+          <div className="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-accent/80 backdrop-blur-sm shadow-md border border-accent-foreground/20">
+            <p className="text-xs font-medium text-accent-foreground">
+              {getMapById(selectedMap).name}
+            </p>
+          </div>
+        </>
       )}
       
       {/* Tap Instruction - only show when not dragging */}
