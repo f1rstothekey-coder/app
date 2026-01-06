@@ -204,6 +204,7 @@ export default function GamePage() {
               onTurnEnd={switchTurn}
               resetTrigger={resetTrigger}
               selectedMap={selectedMap}
+              marbleCustomization={marbleCustomization}
             />
           </motion.div>
 
