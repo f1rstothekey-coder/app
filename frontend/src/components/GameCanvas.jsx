@@ -266,7 +266,13 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
   };
 
   return (
-    <div className="relative w-full">
+    <div 
+      className="relative w-full"
+      onMouseDown={handleWrapperMouseDown}
+      onMouseMove={handleWrapperMouseMove}
+      onMouseUp={handleWrapperMouseUp}
+      onMouseLeave={handleWrapperMouseUp}
+    >
       <div
         ref={canvasRef}
         className="w-full aspect-[4/3] bg-gradient-to-br from-arena-bg to-muted/30 rounded-3xl shadow-lg overflow-hidden border-4 border-arena-border relative cursor-crosshair"
