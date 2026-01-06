@@ -53,15 +53,15 @@ const getInitialUserData = () => ({
   unlockedCustomizations: {
     colors: ['hsl(150 40% 60%)', 'hsl(200 45% 65%)'], // Default colors
     skins: ['default'],
-    trails: ['none', 'glow', 'fire', 'rainbow'] // All trails unlocked for testing
+    trails: ['none'] // Only 'none' unlocked by default - others earned via achievements
   },
   currentCustomization: {
     player1Color: 'hsl(150 40% 60%)',
     player2Color: 'hsl(200 45% 65%)',
     player1Skin: 'default',
     player2Skin: 'default',
-    player1Trail: 'glow', // Default to glow for demo
-    player2Trail: 'fire'  // Default to fire for demo
+    player1Trail: 'none',
+    player2Trail: 'none'
   },
   achievements: {},
   dailyChallenges: {
@@ -82,27 +82,7 @@ export const getUserData = () => {
       saveUserData(initialData);
       return initialData;
     }
-    
-    const parsed = JSON.parse(data);
-    
-    // Migrate: Ensure all default trails are unlocked for existing users
-    const defaultTrails = ['none', 'glow', 'fire', 'rainbow'];
-    if (parsed.unlockedCustomizations && parsed.unlockedCustomizations.trails) {
-      const existingTrails = parsed.unlockedCustomizations.trails;
-      const needsUpdate = defaultTrails.some(trail => !existingTrails.includes(trail));
-      
-      if (needsUpdate) {
-        // Add any missing default trails
-        defaultTrails.forEach(trail => {
-          if (!existingTrails.includes(trail)) {
-            existingTrails.push(trail);
-          }
-        });
-        saveUserData(parsed);
-      }
-    }
-    
-    return parsed;
+    return JSON.parse(data);
   } catch (error) {
     console.error('Error loading user data:', error);
     return getInitialUserData();
