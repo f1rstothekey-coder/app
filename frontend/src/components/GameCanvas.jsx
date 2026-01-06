@@ -125,8 +125,10 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
     const player1Marble = Bodies.circle(width * 0.2, height * 0.5, marbleRadius, {
       restitution: 0.9,
       friction: 0.05,
-      frictionAir: 0.02,
-      density: 0.004,
+      frictionAir: 0.01,
+      density: 0.01,
+      slop: 0.05,
+      sleepThreshold: Infinity, // Never sleep
       render: {
         fillStyle: 'hsl(150 40% 60%)',
         strokeStyle: 'hsl(150 30% 40%)',
@@ -138,8 +140,10 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
     const player2Marble = Bodies.circle(width * 0.8, height * 0.5, marbleRadius, {
       restitution: 0.9,
       friction: 0.05,
-      frictionAir: 0.02,
-      density: 0.004,
+      frictionAir: 0.01,
+      density: 0.01,
+      slop: 0.05,
+      sleepThreshold: Infinity, // Never sleep
       render: {
         fillStyle: 'hsl(200 45% 65%)',
         strokeStyle: 'hsl(200 35% 45%)',
@@ -147,6 +151,11 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
       }
     });
     player2MarbleRef.current = player2Marble;
+
+    console.log('Created marbles:', {
+      player1: player1Marble,
+      player2: player2Marble
+    });
 
     // Add all bodies to the world
     World.add(engine.world, [...walls, ...obstacles, player1Marble, player2Marble]);
