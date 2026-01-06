@@ -109,7 +109,7 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
     console.log(`Loaded map: ${mapConfig.name} with ${obstacles.length} obstacles`);
 
     // Create player marbles
-    const marbleRadius = 20;
+    const marbleRadius = 25; // Increased from 20 to make collisions easier
     const player1Color = marbleCustomization?.player1Color || 'hsl(150 40% 60%)';
     const player2Color = marbleCustomization?.player2Color || 'hsl(200 45% 65%)';
     
