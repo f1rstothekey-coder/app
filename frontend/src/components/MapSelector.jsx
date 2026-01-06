@@ -107,12 +107,9 @@ const MapSelector = ({ selectedMap, onSelectMap, onConfirm, pointCap, onPointCap
                 onClick={() => unlocked && onSelectMap(map.id)}
               >
                 <div className="space-y-3">
-                  {/* Map Preview Circle */}
-                  <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-muted to-accent/30 flex items-center justify-center">
-                    <div
-                      className="w-16 h-16 rounded-full opacity-60"
-                      style={{ backgroundColor: map.color }}
-                    />
+                  {/* Map Preview Diagram */}
+                  <div className="relative w-full aspect-square rounded-xl overflow-hidden flex items-center justify-center">
+                    <MapPreview mapId={map.id} size={140} />
                     {!unlocked && (
                       <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center">
                         <Lock className="h-8 w-8 text-muted-foreground" />
