@@ -78,8 +78,12 @@ export default function GamePage() {
 
   // Online multiplayer handlers
   const showOnlineLobby = () => {
+    // Re-read player name from localStorage in case it was updated
+    const currentName = getUserData().playerName || '';
+    setPlayerName(currentName);
+    
     // Ensure player has a name for online play
-    if (!playerName) {
+    if (!currentName) {
       setShowPlayerName(true);
       toast.info('Please set your name first!');
       return;
