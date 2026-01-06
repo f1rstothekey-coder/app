@@ -414,6 +414,19 @@ export default function GamePage() {
             <LeaderboardScreen onClose={() => setShowLeaderboard(false)} />
           )}
         </AnimatePresence>
+
+        {/* Player Name Modal */}
+        <AnimatePresence>
+          {showPlayerName && (
+            <PlayerNameModal 
+              onClose={() => {
+                setShowPlayerName(false);
+                // Refresh player name from storage
+                setPlayerName(getUserData().playerName || '');
+              }} 
+            />
+          )}
+        </AnimatePresence>
       </main>
 
       {/* Footer */}
