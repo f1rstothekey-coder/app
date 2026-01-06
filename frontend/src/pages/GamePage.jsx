@@ -52,10 +52,15 @@ export default function GamePage() {
     toast.info('Game Reset');
   };
 
-  const handleHit = () => {
-    const hitPlayer = currentPlayer === 1 ? 'player1' : 'player2';
+  const handleHit = (scoringPlayer) => {
+    // Use the passed player if provided, otherwise fall back to currentPlayer
+    const playerWhoScored = scoringPlayer || currentPlayer;
+    const hitPlayer = playerWhoScored === 1 ? 'player1' : 'player2';
+    
     console.log('=== HIT DETECTED ===');
+    console.log('Scoring player (passed):', scoringPlayer);
     console.log('Current player:', currentPlayer);
+    console.log('Player who scores:', playerWhoScored);
     console.log('Incrementing score for:', hitPlayer);
     console.log('Current scores before:', scores);
     
@@ -69,13 +74,13 @@ export default function GamePage() {
       
       // Check if game is won (first to 10 points)
       if (newScores[hitPlayer] >= 10) {
-        handleGameEnd(currentPlayer, newScores);
+        handleGameEnd(playerWhoScored, newScores);
       }
       
       return newScores;
     });
     
-    toast.success(`Player ${currentPlayer} scored!`, {
+    toast.success(`Player ${playerWhoScored} scored!`, {
       description: `+1 point`,
     });
   };
