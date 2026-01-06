@@ -308,6 +308,18 @@ export default function GamePage() {
                     Start Game
                   </Button>
                   
+                  {/* Player Name Button - prominent if not set */}
+                  {!playerName && (
+                    <Button
+                      variant="outline"
+                      className="w-full rounded-xl h-12 border-primary/50 animate-pulse"
+                      onClick={() => setShowPlayerName(true)}
+                    >
+                      <User className="mr-2 h-4 w-4" />
+                      Set Your Name
+                    </Button>
+                  )}
+                  
                   <div className="grid grid-cols-2 gap-3">
                     <Button
                       variant="outline"
@@ -348,9 +360,23 @@ export default function GamePage() {
                 </div>
 
                 <div className="pt-4 border-t border-border">
-                  <p className="text-sm text-muted-foreground">
-                    Drag your marble to aim and launch it at your opponent!
-                  </p>
+                  {playerName ? (
+                    <div className="text-center">
+                      <p className="text-sm text-muted-foreground mb-2">Playing as</p>
+                      <Button
+                        variant="ghost"
+                        onClick={() => setShowPlayerName(true)}
+                        className="text-foreground font-semibold hover:text-primary"
+                      >
+                        {playerName}
+                        <Edit2 className="ml-2 h-3 w-3 opacity-50" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center">
+                      Set your name to join the leaderboard!
+                    </p>
+                  )}
                 </div>
               </motion.div>
             </motion.div>
