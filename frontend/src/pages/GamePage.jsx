@@ -26,6 +26,7 @@ export default function GamePage() {
   const [resetTrigger, setResetTrigger] = useState(0);
   const [selectedMap, setSelectedMap] = useState('classic');
   const [marbleCustomization, setMarbleCustomization] = useState(getUserData().currentCustomization);
+  const [pointCap, setPointCap] = useState(10); // Points needed to win
 
   const startGame = () => {
     setGameState('playing');
