@@ -25,6 +25,18 @@ export default function GamePage() {
     toast.success('Game Started! Player 1 begins');
   };
 
+  const showMapSelection = () => {
+    setGameState('mapSelect');
+  };
+
+  const handleMapSelect = (mapId) => {
+    setSelectedMap(mapId);
+  };
+
+  const confirmMapAndStart = () => {
+    startGame();
+  };
+
   const resetGame = () => {
     setGameState('menu');
     setScores({ player1: 0, player2: 0 });
