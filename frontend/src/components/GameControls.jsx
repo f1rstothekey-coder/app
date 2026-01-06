@@ -2,8 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
-import { Play, RotateCcw, Pause } from 'lucide-react';
-import { toast } from 'sonner';
+import { Play, RotateCcw } from 'lucide-react';
 
 const GameControls = ({ gameState, onStart, onReset, currentPlayer }) => {
   return (
