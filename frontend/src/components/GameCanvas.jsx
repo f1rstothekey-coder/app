@@ -364,11 +364,20 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
           </p>
         </div>
       )}
+      
+      {/* Tap Instruction - only show when not dragging */}
+      {gameState === 'playing' && !isDragging && (
+        <div className="absolute top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-accent/80 backdrop-blur-sm shadow-md border border-accent-foreground/20 animate-pulse">
+          <p className="text-xs font-medium text-accent-foreground">
+            👆 Tap your {currentPlayer === 1 ? 'green' : 'blue'} marble to begin
+          </p>
+        </div>
+      )}
 
       {/* Dragging Indicator */}
       {isDragging && (
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-primary/90 backdrop-blur-sm shadow-md border border-primary-foreground/20 animate-pulse">
-          <p className="text-xs font-medium text-primary-foreground">Drag to aim • Release to launch!</p>
+          <p className="text-xs font-medium text-primary-foreground">🎯 Drag to aim • Release to launch!</p>
         </div>
       )}
     </div>
