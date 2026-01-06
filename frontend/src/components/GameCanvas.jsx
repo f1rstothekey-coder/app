@@ -198,6 +198,13 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
     };
   }, [resetTrigger]); // Only recreate engine on explicit reset, not on turn changes
 
+  // Handle game state changes without recreating the engine
+  useEffect(() => {
+    console.log('Game state changed:', gameState, 'Current player:', currentPlayer);
+    // This effect runs when gameState or currentPlayer changes
+    // but doesn't recreate the physics engine, preserving marble momentum
+  }, [gameState, currentPlayer]);
+
   // Unified handler for both mouse and touch
   const getPointerPosition = (e) => {
     if (!canvasRef.current) return null;
