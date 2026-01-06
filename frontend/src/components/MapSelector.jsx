@@ -38,7 +38,7 @@ const MapSelector = ({ selectedMap, onSelectMap, onConfirm, pointCap, onPointCap
         <h2 className="text-3xl font-bold text-foreground">Choose Your Arena</h2>
         <p className="text-muted-foreground">Select a map and game length!</p>
         <p className="text-sm text-muted-foreground">
-          You have {userWins} {userWins === 1 ? 'win' : 'wins'} • {userData.unlockedMaps.length}/6 maps unlocked
+          You have {userWins} {userWins === 1 ? 'win' : 'wins'} • {userData.unlockedMaps.length}/{maps.length} maps unlocked
         </p>
       </div>
 
