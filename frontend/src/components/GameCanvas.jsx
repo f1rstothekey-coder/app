@@ -337,7 +337,7 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
     console.log(`Player ${currentPlayer} is making the shot`);
 
     // Apply force to the marble
-    const forceMagnitude = 0.003; // Increased from 0.002
+    const forceMagnitude = 0.005; // Increased from 0.003 to make marbles travel further
     const activeMarble = currentPlayer === 1 ? player1MarbleRef.current : player2MarbleRef.current;
     
     if (activeMarble && engineRef.current) {
