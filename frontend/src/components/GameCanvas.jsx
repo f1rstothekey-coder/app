@@ -195,6 +195,7 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
     
     if (e.type.startsWith('touch')) {
       const touch = e.touches[0] || e.changedTouches[0];
+      if (!touch) return null;
       clientX = touch.clientX;
       clientY = touch.clientY;
     } else {
@@ -202,26 +203,41 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
       clientY = e.clientY;
     }
     
-    return {
+    const pos = {
       x: clientX - rect.left,
       y: clientY - rect.top
     };
+    
+    console.log('Pointer position:', pos, 'Event type:', e.type);
+    return pos;
   };
 
   // Handle pointer down (mouse or touch)
   const handlePointerDown = (e) => {
+    console.log('Pointer down event:', e.type, 'Game state:', gameState, 'Current player:', currentPlayer);
+    
     if (gameState !== 'playing') return;
     
     const activeMarble = currentPlayer === 1 ? player1MarbleRef.current : player2MarbleRef.current;
-    if (!activeMarble) return;
+    if (!activeMarble) {
+      console.log('No active marble found');
+      return;
+    }
+
+    console.log('Active marble position:', activeMarble.position);
 
     const pos = getPointerPosition(e);
-    if (!pos) return;
+    if (!pos) {
+      console.log('Could not get pointer position');
+      return;
+    }
 
     const distance = Math.sqrt(
       Math.pow(pos.x - activeMarble.position.x, 2) +
       Math.pow(pos.y - activeMarble.position.y, 2)
     );
+
+    console.log('Distance from marble:', distance);
 
     if (distance < 40) { // Touch/click within 40px of marble
       e.preventDefault(); // Prevent scrolling on touch
@@ -237,7 +253,11 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
         y: pos.y - activeMarble.position.y 
       });
       
+      console.log('Started dragging!');
       toast.info('Drag to aim your shot!', { duration: 1000 });
+    } else {
+      console.log('Touch too far from marble (need < 40px)');
+      toast.error(`Tap on your ${currentPlayer === 1 ? 'green' : 'blue'} marble to start!`, { duration: 2000 });
     }
   };
 
