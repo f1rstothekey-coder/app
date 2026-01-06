@@ -189,8 +189,17 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
 
       if (distance < marbleRadius + 10) {
         isDraggingRef.current = true;
-        dragStartRef.current = { x: mouseX, y: mouseY };
+        dragStartRef.current = { 
+          x: activeMarble.position.x, 
+          y: activeMarble.position.y 
+        };
+        dragCurrentRef.current = { x: mouseX, y: mouseY };
         setIsDragging(true);
+        setDragStart({ x: activeMarble.position.x, y: activeMarble.position.y });
+        setAimVector({ 
+          x: mouseX - activeMarble.position.x, 
+          y: mouseY - activeMarble.position.y 
+        });
       }
     };
 
@@ -200,6 +209,8 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
       const rect = canvasRef.current.getBoundingClientRect();
       const mouseX = e.clientX - rect.left;
       const mouseY = e.clientY - rect.top;
+
+      dragCurrentRef.current = { x: mouseX, y: mouseY };
 
       const dx = mouseX - dragStartRef.current.x;
       const dy = mouseY - dragStartRef.current.y;
@@ -229,6 +240,7 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
       isDraggingRef.current = false;
       setIsDragging(false);
       setAimVector({ x: 0, y: 0 });
+      setDragStart(null);
 
       // Switch turn after a delay
       setTimeout(() => {
