@@ -10,9 +10,10 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
   const player2MarbleRef = useRef(null);
   const isDraggingRef = useRef(false);
   const dragStartRef = useRef({ x: 0, y: 0 });
-  const aimLineRef = useRef(null);
+  const dragCurrentRef = useRef({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [aimVector, setAimVector] = useState({ x: 0, y: 0 });
+  const [dragStart, setDragStart] = useState(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
