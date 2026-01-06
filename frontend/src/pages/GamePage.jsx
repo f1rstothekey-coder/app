@@ -169,7 +169,7 @@ export default function GamePage() {
                 <div className="space-y-4">
                   <Button
                     className="w-full btn-game btn-primary text-lg h-14"
-                    onClick={startGame}
+                    onClick={showMapSelection}
                   >
                     <Play className="mr-2 h-5 w-5" />
                     Start Game
@@ -190,6 +190,31 @@ export default function GamePage() {
                     Drag your marble to aim and launch it at your opponent!
                   </p>
                 </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Map Selection Overlay */}
+        <AnimatePresence>
+          {gameState === 'mapSelect' && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-background/80 backdrop-blur-md flex items-center justify-center z-50 p-4 overflow-y-auto"
+            >
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                className="w-full py-8"
+              >
+                <MapSelector
+                  selectedMap={selectedMap}
+                  onSelectMap={handleMapSelect}
+                  onConfirm={confirmMapAndStart}
+                />
               </motion.div>
             </motion.div>
           )}
