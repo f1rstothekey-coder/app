@@ -28,10 +28,8 @@ const PlayerNameModal = ({ onClose }) => {
     userData.playerName = playerName.trim();
     saveUserData(userData);
     
-    // Update leaderboard if player has wins
-    if (userData.stats.gamesWon > 0) {
-      updateLeaderboard(playerName.trim());
-    }
+    // Always add to leaderboard when name is set
+    updateLeaderboard(playerName.trim());
     
     toast.success('Name saved!');
     onClose();
