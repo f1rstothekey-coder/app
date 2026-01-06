@@ -603,6 +603,13 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
         style={{ minHeight: '400px', maxHeight: '600px', touchAction: 'none' }}
       >
         {/* Canvas will be inserted here by Matter.js */}
+        
+        {/* Trail effect canvas - overlays the game canvas */}
+        <canvas
+          ref={trailCanvasRef}
+          className="absolute inset-0 w-full h-full pointer-events-none"
+          style={{ zIndex: 1 }}
+        />
       </div>
       
       {/* Aim Line Overlay - rendered with SVG for smooth display */}
