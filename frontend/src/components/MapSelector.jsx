@@ -36,11 +36,35 @@ const MapSelector = ({ selectedMap, onSelectMap, onConfirm, pointCap, onPointCap
     <div className="w-full max-w-4xl mx-auto space-y-6">
       <div className="text-center space-y-2">
         <h2 className="text-3xl font-bold text-foreground">Choose Your Arena</h2>
-        <p className="text-muted-foreground">Select a map and start battling!</p>
+        <p className="text-muted-foreground">Select a map and game length!</p>
         <p className="text-sm text-muted-foreground">
           You have {userWins} {userWins === 1 ? 'win' : 'wins'} • {userData.unlockedMaps.length}/6 maps unlocked
         </p>
       </div>
+
+      {/* Point Cap Selection */}
+      <Card className="p-4">
+        <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+          <Trophy className="h-5 w-5 text-primary" />
+          Points to Win
+        </h3>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          {pointCapOptions.map((option) => (
+            <button
+              key={option.value}
+              onClick={() => onPointCapChange(option.value)}
+              className={`p-3 rounded-xl border-2 transition-all text-center ${
+                pointCap === option.value
+                  ? 'border-primary bg-primary/10 scale-105'
+                  : 'border-border hover:border-primary/50 hover:bg-muted/50'
+              }`}
+            >
+              <p className="font-semibold text-foreground text-sm">{option.label}</p>
+              <p className="text-xs text-muted-foreground">{option.duration}</p>
+            </button>
+          ))}
+        </div>
+      </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {maps.map((map, index) => {
