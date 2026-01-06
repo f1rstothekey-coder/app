@@ -354,8 +354,8 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
       
       // Also give it a direct velocity as backup
       Body.setVelocity(activeMarble, {
-        x: dx * 0.02,
-        y: dy * 0.02
+        x: dx * 0.03, // Increased from 0.02
+        y: dy * 0.03
       });
       
       console.log('Marble velocity after force:', activeMarble.velocity);
