@@ -97,6 +97,11 @@ export default function GamePage() {
       selectedMap
     );
     
+    // Update leaderboard if player has a name
+    if (userData.playerName) {
+      updateLeaderboard(userData.playerName);
+    }
+    
     // Update daily challenges
     const completedChallenges = updateChallengeProgress({
       won: true,
