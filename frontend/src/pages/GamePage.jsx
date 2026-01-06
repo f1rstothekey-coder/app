@@ -275,6 +275,15 @@ export default function GamePage() {
                   <Button
                     variant="outline"
                     className="w-full rounded-xl text-base h-12"
+                    onClick={() => setShowCustomization(true)}
+                  >
+                    <Palette className="mr-2 h-4 w-4" />
+                    Customize Marbles
+                  </Button>
+                  
+                  <Button
+                    variant="outline"
+                    className="w-full rounded-xl text-base h-12"
                     onClick={() => setShowRules(!showRules)}
                   >
                     <Info className="mr-2 h-4 w-4" />
