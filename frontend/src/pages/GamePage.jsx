@@ -418,12 +418,22 @@ export default function GamePage() {
                 </div>
 
                 <div className="space-y-4">
+                  {/* Local Play */}
                   <Button
                     className="w-full btn-game btn-primary text-lg h-14"
                     onClick={showMapSelection}
                   >
-                    <Play className="mr-2 h-5 w-5" />
-                    Start Game
+                    <Users className="mr-2 h-5 w-5" />
+                    Local Play
+                  </Button>
+                  
+                  {/* Online Play */}
+                  <Button
+                    className="w-full btn-game text-lg h-14 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white"
+                    onClick={showOnlineLobby}
+                  >
+                    <Globe className="mr-2 h-5 w-5" />
+                    Play Online
                   </Button>
                   
                   {/* Player Name Button - prominent if not set */}
