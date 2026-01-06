@@ -176,6 +176,28 @@ export default function GamePage() {
             animate={{ opacity: 1, x: 0 }}
             className="flex items-center gap-2"
           >
+            {/* Player Name Display */}
+            {playerName ? (
+              <Button
+                variant="outline"
+                className="rounded-xl hidden sm:flex items-center gap-2"
+                onClick={() => setShowPlayerName(true)}
+              >
+                <User className="h-4 w-4" />
+                <span className="font-medium">{playerName}</span>
+                <Edit2 className="h-3 w-3 opacity-50" />
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                className="rounded-xl hidden sm:flex items-center gap-2 animate-pulse"
+                onClick={() => setShowPlayerName(true)}
+              >
+                <User className="h-4 w-4" />
+                <span>Set Name</span>
+              </Button>
+            )}
+            
             <Button
               variant="outline"
               size="icon"
