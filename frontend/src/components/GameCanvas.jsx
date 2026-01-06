@@ -25,6 +25,115 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
   });
   const maxTrailLength = 20; // Number of trail particles
 
+  // Get trail colors based on trail type and marble color
+  const getTrailColors = useCallback((trailType, baseColor) => {
+    switch (trailType) {
+      case 'glow':
+        return [baseColor, baseColor, baseColor];
+      case 'fire':
+        return ['hsl(30 100% 50%)', 'hsl(15 100% 50%)', 'hsl(0 100% 40%)'];
+      case 'rainbow':
+        return ['hsl(0 100% 50%)', 'hsl(60 100% 50%)', 'hsl(120 100% 50%)', 'hsl(180 100% 50%)', 'hsl(240 100% 50%)', 'hsl(300 100% 50%)'];
+      default:
+        return [];
+    }
+  }, []);
+
+  // Render trails on the trail canvas
+  const renderTrails = useCallback((ctx, width, height) => {
+    if (!ctx) return;
+    
+    // Clear the trail canvas
+    ctx.clearRect(0, 0, width, height);
+    
+    const player1Trail = marbleCustomization?.player1Trail || 'none';
+    const player2Trail = marbleCustomization?.player2Trail || 'none';
+    const player1Color = marbleCustomization?.player1Color || 'hsl(150 40% 60%)';
+    const player2Color = marbleCustomization?.player2Color || 'hsl(200 45% 65%)';
+    
+    // Render Player 1 trail
+    if (player1Trail !== 'none' && trailHistoryRef.current.player1.length > 1) {
+      const colors = getTrailColors(player1Trail, player1Color);
+      renderTrailEffect(ctx, trailHistoryRef.current.player1, colors, player1Trail);
+    }
+    
+    // Render Player 2 trail
+    if (player2Trail !== 'none' && trailHistoryRef.current.player2.length > 1) {
+      const colors = getTrailColors(player2Trail, player2Color);
+      renderTrailEffect(ctx, trailHistoryRef.current.player2, colors, player2Trail);
+    }
+  }, [marbleCustomization, getTrailColors]);
+
+  // Render individual trail effect
+  const renderTrailEffect = (ctx, positions, colors, trailType) => {
+    if (positions.length < 2) return;
+    
+    for (let i = 0; i < positions.length - 1; i++) {
+      const pos = positions[i];
+      const progress = i / positions.length;
+      const alpha = progress * 0.8; // Fade out towards the end
+      const size = 8 + (progress * 12); // Size increases towards marble
+      
+      ctx.beginPath();
+      
+      if (trailType === 'glow') {
+        // Glowing aura effect
+        const gradient = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, size);
+        gradient.addColorStop(0, colors[0].replace(')', `, ${alpha})`).replace('hsl', 'hsla'));
+        gradient.addColorStop(1, colors[0].replace(')', ', 0)').replace('hsl', 'hsla'));
+        ctx.fillStyle = gradient;
+        ctx.arc(pos.x, pos.y, size, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (trailType === 'fire') {
+        // Fire trail effect - flickering particles
+        const colorIndex = Math.floor((i / positions.length) * colors.length);
+        const color = colors[Math.min(colorIndex, colors.length - 1)];
+        const flicker = Math.random() * 0.3;
+        
+        ctx.fillStyle = color.replace(')', `, ${alpha + flicker})`).replace('hsl', 'hsla');
+        
+        // Draw flame-like particles
+        const offsetX = (Math.random() - 0.5) * 6;
+        const offsetY = (Math.random() - 0.5) * 6;
+        ctx.arc(pos.x + offsetX, pos.y + offsetY, size * (0.5 + Math.random() * 0.5), 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Add extra glow
+        ctx.beginPath();
+        ctx.fillStyle = 'hsla(45, 100%, 70%, ' + (alpha * 0.3) + ')';
+        ctx.arc(pos.x, pos.y, size * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (trailType === 'rainbow') {
+        // Rainbow sparkle effect
+        const colorIndex = Math.floor((i / positions.length) * colors.length) % colors.length;
+        const color = colors[colorIndex];
+        
+        ctx.fillStyle = color.replace(')', `, ${alpha})`).replace('hsl', 'hsla');
+        
+        // Draw sparkle shapes
+        const sparkleSize = size * 0.7;
+        const offsetX = (Math.random() - 0.5) * 8;
+        const offsetY = (Math.random() - 0.5) * 8;
+        
+        // Star-like sparkle
+        ctx.save();
+        ctx.translate(pos.x + offsetX, pos.y + offsetY);
+        ctx.rotate(Math.random() * Math.PI);
+        
+        // Draw diamond shape
+        ctx.beginPath();
+        ctx.moveTo(0, -sparkleSize);
+        ctx.lineTo(sparkleSize * 0.3, 0);
+        ctx.lineTo(0, sparkleSize);
+        ctx.lineTo(-sparkleSize * 0.3, 0);
+        ctx.closePath();
+        ctx.fill();
+        
+        ctx.restore();
+      }
+    }
+  };
+
   useEffect(() => {
     if (!canvasRef.current) return;
 
