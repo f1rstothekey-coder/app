@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Arena Marbles</string>
+    <string name="title_activity_main">Arena Marbles</string>
+    <string name="package_name">com.arenamarbles.game</string>
+    <string name="custom_url_scheme">com.arenamarbles.game</string>
+</resources>
