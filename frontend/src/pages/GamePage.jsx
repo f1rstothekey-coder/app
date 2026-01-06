@@ -4,16 +4,18 @@ import GameCanvas from '../components/GameCanvas';
 import Scoreboard from '../components/Scoreboard';
 import GameControls from '../components/GameControls';
 import GameRules from '../components/GameRules';
+import MapSelector from '../components/MapSelector';
 import { Button } from '../components/ui/button';
 import { Play, RotateCcw, Info } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function GamePage() {
-  const [gameState, setGameState] = useState('menu'); // menu, playing, paused
+  const [gameState, setGameState] = useState('menu'); // menu, mapSelect, playing, paused
   const [scores, setScores] = useState({ player1: 0, player2: 0 });
   const [currentPlayer, setCurrentPlayer] = useState(1);
   const [showRules, setShowRules] = useState(false);
   const [resetTrigger, setResetTrigger] = useState(0);
+  const [selectedMap, setSelectedMap] = useState('classic');
 
   const startGame = () => {
     setGameState('playing');
