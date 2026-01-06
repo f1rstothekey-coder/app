@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Card } from './ui/card';
 import { Trophy } from 'lucide-react';
 
-const Scoreboard = ({ scores, currentPlayer, gameState }) => {
+const Scoreboard = ({ scores, currentPlayer, gameState, pointCap = 10 }) => {
   const isPlayer1Turn = currentPlayer === 1;
   const isPlayer2Turn = currentPlayer === 2;
 
