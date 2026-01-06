@@ -179,15 +179,91 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
 
     // Cleanup
     return () => {
-      canvas.removeEventListener('mousedown', handleMouseDown);
-      canvas.removeEventListener('mousemove', handleMouseMove);
-      canvas.removeEventListener('mouseup', handleMouseUp);
       Render.stop(render);
       World.clear(engine.world);
       Engine.clear(engine);
       render.canvas.remove();
     };
   }, [gameState, currentPlayer, resetTrigger]);
+
+  // Handle mouse interactions on wrapper div
+  const handleWrapperMouseDown = (e) => {
+    if (gameState !== 'playing') return;
+    
+    const activeMarble = currentPlayer === 1 ? player1MarbleRef.current : player2MarbleRef.current;
+    if (!activeMarble || !canvasRef.current) return;
+
+    const rect = canvasRef.current.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+
+    const distance = Math.sqrt(
+      Math.pow(mouseX - activeMarble.position.x, 2) +
+      Math.pow(mouseY - activeMarble.position.y, 2)
+    );
+
+    if (distance < 30) { // Click within 30px of marble
+      isDraggingRef.current = true;
+      dragStartRef.current = { 
+        x: activeMarble.position.x, 
+        y: activeMarble.position.y 
+      };
+      setIsDragging(true);
+      setDragStart({ x: activeMarble.position.x, y: activeMarble.position.y });
+      setAimVector({ 
+        x: mouseX - activeMarble.position.x, 
+        y: mouseY - activeMarble.position.y 
+      });
+    }
+  };
+
+  const handleWrapperMouseMove = (e) => {
+    if (!isDraggingRef.current || !canvasRef.current) return;
+
+    const rect = canvasRef.current.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+
+    const dx = mouseX - dragStartRef.current.x;
+    const dy = mouseY - dragStartRef.current.y;
+
+    setAimVector({ x: dx, y: dy });
+  };
+
+  const handleWrapperMouseUp = (e) => {
+    if (!isDraggingRef.current || !canvasRef.current) return;
+
+    const { Body } = Matter;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+
+    const dx = mouseX - dragStartRef.current.x;
+    const dy = mouseY - dragStartRef.current.y;
+
+    // Apply force to the marble
+    const forceMagnitude = 0.002;
+    const activeMarble = currentPlayer === 1 ? player1MarbleRef.current : player2MarbleRef.current;
+    
+    if (activeMarble) {
+      Body.applyForce(activeMarble, activeMarble.position, {
+        x: dx * forceMagnitude,
+        y: dy * forceMagnitude
+      });
+    }
+
+    isDraggingRef.current = false;
+    setIsDragging(false);
+    setAimVector({ x: 0, y: 0 });
+    setDragStart(null);
+
+    // Switch turn after a delay
+    setTimeout(() => {
+      if (gameState === 'playing') {
+        onTurnEnd();
+      }
+    }, 2000);
+  };
 
   return (
     <div className="relative w-full">
