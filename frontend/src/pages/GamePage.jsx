@@ -49,6 +49,7 @@ export default function GamePage() {
   };
 
   const showMapSelection = () => {
+    setIsOnlineGame(false);
     setGameState('mapSelect');
   };
 
@@ -61,12 +62,122 @@ export default function GamePage() {
   };
 
   const resetGame = () => {
+    if (isOnlineGame) {
+      gameSocket.leaveRoom();
+    }
     setGameState('menu');
     setScores({ player1: 0, player2: 0 });
     setCurrentPlayer(1);
     setResetTrigger(prev => prev + 1);
+    setIsOnlineGame(false);
+    setOnlineRoom(null);
+    setPlayerRole(null);
+    setOpponentName('');
     toast.info('Game Reset');
   };
+
+  // Online multiplayer handlers
+  const showOnlineLobby = () => {
+    // Ensure player has a name for online play
+    if (!playerName) {
+      setShowPlayerName(true);
+      toast.info('Please set your name first!');
+      return;
+    }
+    setGameState('online');
+  };
+
+  const handleOnlineGameStart = ({ room, role, isOnline }) => {
+    setIsOnlineGame(isOnline);
+    setOnlineRoom(room);
+    setPlayerRole(role);
+    setSelectedMap(room.selected_map || 'classic');
+    setPointCap(room.point_cap || 10);
+    setOpponentName(role === 'host' ? room.guest_name : room.host_name);
+    
+    // Start the game
+    setGameState('playing');
+    setScores({ player1: 0, player2: 0 });
+    setCurrentPlayer(1);
+    setResetTrigger(prev => prev + 1);
+    toast.success(`Game started against ${role === 'host' ? room.guest_name : room.host_name}!`);
+  };
+
+  // WebSocket event listeners for online play
+  useEffect(() => {
+    if (!isOnlineGame) return;
+
+    const unsubOpponentShot = gameSocket.on('opponent_shot', (data) => {
+      console.log('Opponent shot:', data);
+      // The opponent's shot will be handled by syncing marble positions
+    });
+
+    const unsubScoreUpdate = gameSocket.on('score_update', (data) => {
+      console.log('Score update:', data);
+      const { scores: newScores, scorer } = data;
+      setScores({
+        player1: newScores.host,
+        player2: newScores.guest
+      });
+      const scorerName = scorer === playerRole ? 'You' : opponentName;
+      toast.success(`${scorerName} scored!`);
+    });
+
+    const unsubTurnChange = gameSocket.on('turn_change', (data) => {
+      console.log('Turn change:', data);
+      const isMyTurn = data.current_turn === playerRole;
+      setCurrentPlayer(isMyTurn ? 1 : 2);
+    });
+
+    const unsubGameOver = gameSocket.on('game_over', (data) => {
+      console.log('Game over:', data);
+      const { winner, final_scores } = data;
+      const didWin = winner === playerRole;
+      
+      setScores({
+        player1: final_scores.host,
+        player2: final_scores.guest
+      });
+      
+      toast.success(didWin ? '🎉 You Win!' : '😢 You Lost', {
+        description: `Final score: ${final_scores.host} - ${final_scores.guest}`,
+        duration: 5000
+      });
+    });
+
+    const unsubDisconnect = gameSocket.on('opponent_disconnected', (data) => {
+      toast.error('Opponent disconnected', {
+        description: 'The game has ended'
+      });
+      resetGame();
+    });
+
+    const unsubRematchRequest = gameSocket.on('rematch_request', (data) => {
+      toast.info(`${opponentName} wants a rematch!`, {
+        action: {
+          label: 'Accept',
+          onClick: () => gameSocket.acceptRematch()
+        }
+      });
+    });
+
+    const unsubRematchStarted = gameSocket.on('rematch_started', (data) => {
+      setScores({ player1: 0, player2: 0 });
+      setCurrentPlayer(1);
+      setResetTrigger(prev => prev + 1);
+      toast.success('Rematch started!');
+    });
+
+    return () => {
+      unsubOpponentShot();
+      unsubScoreUpdate();
+      unsubTurnChange();
+      unsubGameOver();
+      unsubDisconnect();
+      unsubRematchRequest();
+      unsubRematchStarted();
+    };
+  }, [isOnlineGame, playerRole, opponentName]);
 
   const handleHit = (scoringPlayer) => {
     // Use the passed player if provided, otherwise fall back to currentPlayer
