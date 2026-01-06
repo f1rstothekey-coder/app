@@ -9,16 +9,18 @@ import ProfileScreen from '../components/ProfileScreen';
 import CustomizationScreen from '../components/CustomizationScreen';
 import LeaderboardScreen from '../components/LeaderboardScreen';
 import PlayerNameModal from '../components/PlayerNameModal';
+import OnlineLobby from '../components/OnlineLobby';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { Play, RotateCcw, Info, User, Palette, Trophy, Edit2 } from 'lucide-react';
+import { Play, RotateCcw, Info, User, Palette, Trophy, Edit2, Globe, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { updateGameStats, getUserData } from '../utils/gameProgress';
 import { updateChallengeProgress } from '../utils/dailyChallenges';
 import { updateLeaderboard } from '../utils/leaderboard';
+import gameSocket from '../services/gameSocket';
 
 export default function GamePage() {
-  const [gameState, setGameState] = useState('menu'); // menu, mapSelect, playing, paused
+  const [gameState, setGameState] = useState('menu'); // menu, mapSelect, playing, paused, online
   const [scores, setScores] = useState({ player1: 0, player2: 0 });
   const [currentPlayer, setCurrentPlayer] = useState(1);
   const [showRules, setShowRules] = useState(false);
@@ -31,6 +33,12 @@ export default function GamePage() {
   const [marbleCustomization, setMarbleCustomization] = useState(getUserData().currentCustomization);
   const [pointCap, setPointCap] = useState(10); // Points needed to win
   const [playerName, setPlayerName] = useState(getUserData().playerName || '');
+  
+  // Online multiplayer state
+  const [isOnlineGame, setIsOnlineGame] = useState(false);
+  const [onlineRoom, setOnlineRoom] = useState(null);
+  const [playerRole, setPlayerRole] = useState(null); // 'host' or 'guest'
+  const [opponentName, setOpponentName] = useState('');
 
   const startGame = () => {
     setGameState('playing');
