@@ -272,30 +272,58 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
     const dy = pos.y - dragStartRef.current.y;
 
     setAimVector({ x: dx, y: dy });
+    console.log('Dragging, aim vector:', { x: dx, y: dy });
   };
 
   const handlePointerUp = (e) => {
-    if (!isDraggingRef.current) return;
+    console.log('Pointer up event');
+    
+    if (!isDraggingRef.current) {
+      console.log('Was not dragging, ignoring');
+      return;
+    }
 
     e.preventDefault();
-    const { Body } = Matter;
     const pos = getPointerPosition(e);
-    if (!pos) return;
+    if (!pos) {
+      console.log('Could not get pointer position on release');
+      return;
+    }
 
     const dx = pos.x - dragStartRef.current.x;
     const dy = pos.y - dragStartRef.current.y;
 
+    console.log('Release force vector:', { x: dx, y: dy });
+
     // Apply force to the marble
-    const forceMagnitude = 0.002;
+    const forceMagnitude = 0.003; // Increased from 0.002
     const activeMarble = currentPlayer === 1 ? player1MarbleRef.current : player2MarbleRef.current;
     
-    if (activeMarble) {
-      Body.applyForce(activeMarble, activeMarble.position, {
+    if (activeMarble && engineRef.current) {
+      const { Body } = Matter;
+      
+      const force = {
         x: dx * forceMagnitude,
         y: dy * forceMagnitude
+      };
+      
+      console.log('Applying force:', force, 'to marble at:', activeMarble.position);
+      
+      Body.applyForce(activeMarble, activeMarble.position, force);
+      
+      // Also give it a direct velocity as backup
+      Body.setVelocity(activeMarble, {
+        x: dx * 0.02,
+        y: dy * 0.02
       });
       
+      console.log('Marble velocity after force:', activeMarble.velocity);
+      
       toast.success('Marble launched!', { duration: 1000 });
+    } else {
+      console.log('Could not apply force - marble or engine not found');
+      console.log('Active marble:', activeMarble);
+      console.log('Engine:', engineRef.current);
     }
 
     isDraggingRef.current = false;
@@ -306,6 +334,7 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
     // Switch turn after a delay
     setTimeout(() => {
       if (gameState === 'playing') {
+        console.log('Switching turn');
         onTurnEnd();
       }
     }, 2000);
