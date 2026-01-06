@@ -3,7 +3,7 @@ import Matter from 'matter-js';
 import { toast } from 'sonner';
 import { getMapById } from '../data/mapConfigs';
 
-const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, selectedMap = 'classic' }) => {
+const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, selectedMap = 'classic', marbleCustomization }) => {
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const renderRef = useRef(null);
