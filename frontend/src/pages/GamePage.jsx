@@ -349,6 +349,8 @@ export default function GamePage() {
                   selectedMap={selectedMap}
                   onSelectMap={handleMapSelect}
                   onConfirm={confirmMapAndStart}
+                  pointCap={pointCap}
+                  onPointCapChange={setPointCap}
                 />
               </motion.div>
             </motion.div>
