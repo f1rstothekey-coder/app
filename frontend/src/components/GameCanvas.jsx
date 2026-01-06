@@ -200,10 +200,14 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
 
     // Cleanup
     return () => {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
       Render.stop(render);
       World.clear(engine.world);
       Engine.clear(engine);
       render.canvas.remove();
+      console.log('Physics engine cleaned up');
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetTrigger]); // Only recreate engine on explicit reset, not on turn changes
