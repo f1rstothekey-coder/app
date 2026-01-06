@@ -6,10 +6,18 @@ import { Check, ChevronRight, Lock } from 'lucide-react';
 import { getMapList } from '../data/mapConfigs';
 import { getUserData, isMapUnlocked, MAP_UNLOCK_REQUIREMENTS } from '../utils/gameProgress';
 
-const MapSelector = ({ selectedMap, onSelectMap, onConfirm }) => {
+const MapSelector = ({ selectedMap, onSelectMap, onConfirm, pointCap, onPointCapChange }) => {
   const maps = getMapList();
   const userData = getUserData();
   const userWins = userData.stats.gamesWon;
+
+  const pointCapOptions = [
+    { value: 3, label: 'Quick (3 pts)', duration: '~2 min' },
+    { value: 5, label: 'Short (5 pts)', duration: '~3 min' },
+    { value: 10, label: 'Standard (10 pts)', duration: '~5 min' },
+    { value: 15, label: 'Long (15 pts)', duration: '~8 min' },
+    { value: 20, label: 'Marathon (20 pts)', duration: '~10 min' }
+  ];
 
   const getDifficultyColor = (difficulty) => {
     switch (difficulty) {
