@@ -109,6 +109,9 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
 
     // Create player marbles
     const marbleRadius = 20;
+    const player1Color = marbleCustomization?.player1Color || 'hsl(150 40% 60%)';
+    const player2Color = marbleCustomization?.player2Color || 'hsl(200 45% 65%)';
+    
     const player1Marble = Bodies.circle(width * 0.2, height * 0.5, marbleRadius, {
       restitution: 0.9,
       friction: 0.05,
@@ -117,8 +120,8 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
       slop: 0.05,
       sleepThreshold: Infinity, // Never sleep
       render: {
-        fillStyle: 'hsl(150 40% 60%)',
-        strokeStyle: 'hsl(150 30% 40%)',
+        fillStyle: player1Color,
+        strokeStyle: player1Color,
         lineWidth: 3
       }
     });
@@ -132,17 +135,14 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
       slop: 0.05,
       sleepThreshold: Infinity, // Never sleep
       render: {
-        fillStyle: 'hsl(200 45% 65%)',
-        strokeStyle: 'hsl(200 35% 45%)',
+        fillStyle: player2Color,
+        strokeStyle: player2Color,
         lineWidth: 3
       }
     });
     player2MarbleRef.current = player2Marble;
 
-    console.log('Created marbles:', {
-      player1: player1Marble,
-      player2: player2Marble
-    });
+    console.log('Created marbles with colors:', { player1Color, player2Color });
 
     // Add all bodies to the world
     World.add(engine.world, [...walls, ...obstacles, player1Marble, player2Marble]);
