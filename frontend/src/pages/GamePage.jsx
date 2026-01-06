@@ -54,14 +54,67 @@ export default function GamePage() {
 
   const handleHit = () => {
     const hitPlayer = currentPlayer === 1 ? 'player1' : 'player2';
-    setScores(prev => ({
-      ...prev,
-      [hitPlayer]: prev[hitPlayer] + 1
-    }));
+    setScores(prev => {
+      const newScores = {
+        ...prev,
+        [hitPlayer]: prev[hitPlayer] + 1
+      };
+      
+      // Check if game is won (first to 10 points)
+      if (newScores[hitPlayer] >= 10) {
+        handleGameEnd(currentPlayer, newScores);
+      }
+      
+      return newScores;
+    });
     
     toast.success(`Player ${currentPlayer} scored!`, {
       description: `+1 point`,
     });
+  };
+
+  const handleGameEnd = (winner, finalScores) => {
+    // Update game stats
+    const userData = updateGameStats(
+      winner,
+      finalScores.player1,
+      finalScores.player2,
+      selectedMap
+    );
+    
+    // Update daily challenges
+    const completedChallenges = updateChallengeProgress({
+      won: true,
+      mapId: selectedMap,
+      winnerScore: finalScores[`player${winner}`],
+      loserScore: finalScores[`player${winner === 1 ? 2 : 1}`],
+      gamesPlayedToday: userData.stats.gamesPlayed
+    });
+    
+    // Show game over notification
+    toast.success(`Player ${winner} Wins!`, {
+      description: `${finalScores.player1} - ${finalScores.player2}`,
+      duration: 5000
+    });
+    
+    // Show completed challenges
+    if (completedChallenges.length > 0) {
+      setTimeout(() => {
+        completedChallenges.forEach(challenge => {
+          toast.success(`Challenge Completed!`, {
+            description: challenge.description,
+            duration: 4000
+          });
+        });
+      }, 1000);
+    }
+    
+    // Reset for next game
+    setTimeout(() => {
+      setGameState('mapSelect');
+      setScores({ player1: 0, player2: 0 });
+      setCurrentPlayer(1);
+    }, 3000);
   };
 
   const switchTurn = () => {
