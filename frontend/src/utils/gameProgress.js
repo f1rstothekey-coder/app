@@ -16,8 +16,8 @@ export const MAP_UNLOCK_REQUIREMENTS = {
   classic: { wins: 0, tier: 'BRONZE' },
   openField: { wins: 0, tier: 'BRONZE' },
   corridor: { wins: 0, tier: 'BRONZE' },
+  splitpath: { wins: 0, tier: 'BRONZE' }, // Easy map - unlocked by default
   symmetrical: { wins: 2, tier: 'BRONZE' },
-  splitpath: { wins: 4, tier: 'BRONZE' },
   crossroads: { wins: 6, tier: 'SILVER' },
   fortress: { wins: 8, tier: 'SILVER' },
   diagonal: { wins: 10, tier: 'SILVER' },
