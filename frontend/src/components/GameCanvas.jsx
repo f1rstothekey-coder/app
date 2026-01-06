@@ -186,23 +186,45 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
     };
   }, [gameState, currentPlayer, resetTrigger]);
 
-  // Handle mouse interactions on wrapper div
-  const handleWrapperMouseDown = (e) => {
+  // Unified handler for both mouse and touch
+  const getPointerPosition = (e) => {
+    if (!canvasRef.current) return null;
+    
+    const rect = canvasRef.current.getBoundingClientRect();
+    let clientX, clientY;
+    
+    if (e.type.startsWith('touch')) {
+      const touch = e.touches[0] || e.changedTouches[0];
+      clientX = touch.clientX;
+      clientY = touch.clientY;
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    }
+    
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  };
+
+  // Handle pointer down (mouse or touch)
+  const handlePointerDown = (e) => {
     if (gameState !== 'playing') return;
     
     const activeMarble = currentPlayer === 1 ? player1MarbleRef.current : player2MarbleRef.current;
-    if (!activeMarble || !canvasRef.current) return;
+    if (!activeMarble) return;
 
-    const rect = canvasRef.current.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    const pos = getPointerPosition(e);
+    if (!pos) return;
 
     const distance = Math.sqrt(
-      Math.pow(mouseX - activeMarble.position.x, 2) +
-      Math.pow(mouseY - activeMarble.position.y, 2)
+      Math.pow(pos.x - activeMarble.position.x, 2) +
+      Math.pow(pos.y - activeMarble.position.y, 2)
     );
 
-    if (distance < 30) { // Click within 30px of marble
+    if (distance < 40) { // Touch/click within 40px of marble
+      e.preventDefault(); // Prevent scrolling on touch
       isDraggingRef.current = true;
       dragStartRef.current = { 
         x: activeMarble.position.x, 
@@ -211,35 +233,37 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
       setIsDragging(true);
       setDragStart({ x: activeMarble.position.x, y: activeMarble.position.y });
       setAimVector({ 
-        x: mouseX - activeMarble.position.x, 
-        y: mouseY - activeMarble.position.y 
+        x: pos.x - activeMarble.position.x, 
+        y: pos.y - activeMarble.position.y 
       });
+      
+      toast.info('Drag to aim your shot!', { duration: 1000 });
     }
   };
 
-  const handleWrapperMouseMove = (e) => {
-    if (!isDraggingRef.current || !canvasRef.current) return;
+  const handlePointerMove = (e) => {
+    if (!isDraggingRef.current) return;
 
-    const rect = canvasRef.current.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    e.preventDefault(); // Prevent scrolling while dragging
+    const pos = getPointerPosition(e);
+    if (!pos) return;
 
-    const dx = mouseX - dragStartRef.current.x;
-    const dy = mouseY - dragStartRef.current.y;
+    const dx = pos.x - dragStartRef.current.x;
+    const dy = pos.y - dragStartRef.current.y;
 
     setAimVector({ x: dx, y: dy });
   };
 
-  const handleWrapperMouseUp = (e) => {
-    if (!isDraggingRef.current || !canvasRef.current) return;
+  const handlePointerUp = (e) => {
+    if (!isDraggingRef.current) return;
 
+    e.preventDefault();
     const { Body } = Matter;
-    const rect = canvasRef.current.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    const pos = getPointerPosition(e);
+    if (!pos) return;
 
-    const dx = mouseX - dragStartRef.current.x;
-    const dy = mouseY - dragStartRef.current.y;
+    const dx = pos.x - dragStartRef.current.x;
+    const dy = pos.y - dragStartRef.current.y;
 
     // Apply force to the marble
     const forceMagnitude = 0.002;
@@ -250,6 +274,8 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
         x: dx * forceMagnitude,
         y: dy * forceMagnitude
       });
+      
+      toast.success('Marble launched!', { duration: 1000 });
     }
 
     isDraggingRef.current = false;
