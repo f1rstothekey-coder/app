@@ -38,6 +38,7 @@ export const MAP_UNLOCK_REQUIREMENTS = {
 
 // Initial user data structure
 const getInitialUserData = () => ({
+  playerName: '', // Player's display name
   stats: {
     gamesPlayed: 0,
     gamesWon: 0,
