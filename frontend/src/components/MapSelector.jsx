@@ -2,11 +2,14 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, Lock } from 'lucide-react';
 import { getMapList } from '../data/mapConfigs';
+import { getUserData, isMapUnlocked, MAP_UNLOCK_REQUIREMENTS } from '../utils/gameProgress';
 
 const MapSelector = ({ selectedMap, onSelectMap, onConfirm }) => {
   const maps = getMapList();
+  const userData = getUserData();
+  const userWins = userData.stats.gamesWon;
 
   const getDifficultyColor = (difficulty) => {
     switch (difficulty) {
@@ -26,60 +29,85 @@ const MapSelector = ({ selectedMap, onSelectMap, onConfirm }) => {
       <div className="text-center space-y-2">
         <h2 className="text-3xl font-bold text-foreground">Choose Your Arena</h2>
         <p className="text-muted-foreground">Select a map and start battling!</p>
+        <p className="text-sm text-muted-foreground">
+          You have {userWins} {userWins === 1 ? 'win' : 'wins'} • {userData.unlockedMaps.length}/6 maps unlocked
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {maps.map((map, index) => (
-          <motion.div
-            key={map.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-          >
-            <Card
-              className={`p-4 cursor-pointer transition-all hover:scale-105 ${
-                selectedMap === map.id
-                  ? 'ring-2 ring-primary bg-primary/5'
-                  : 'hover:bg-muted/50'
-              }`}
-              onClick={() => onSelectMap(map.id)}
+        {maps.map((map, index) => {
+          const unlocked = isMapUnlocked(map.id, userWins);
+          const requirement = MAP_UNLOCK_REQUIREMENTS[map.id];
+          
+          return (
+            <motion.div
+              key={map.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
             >
-              <div className="space-y-3">
-                {/* Map Preview Circle */}
-                <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-muted to-accent/30 flex items-center justify-center">
-                  <div
-                    className="w-16 h-16 rounded-full opacity-60"
-                    style={{ backgroundColor: map.color }}
-                  />
-                  {selectedMap === map.id && (
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      className="absolute top-2 right-2 w-8 h-8 rounded-full bg-primary flex items-center justify-center"
-                    >
-                      <Check className="h-5 w-5 text-primary-foreground" />
-                    </motion.div>
-                  )}
-                </div>
-
-                {/* Map Info */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-semibold text-foreground">{map.name}</h3>
-                    <span
-                      className={`text-xs px-2 py-1 rounded-full ${getDifficultyColor(
-                        map.difficulty
-                      )}`}
-                    >
-                      {map.difficulty}
-                    </span>
+              <Card
+                className={`p-4 transition-all ${
+                  unlocked 
+                    ? `cursor-pointer hover:scale-105 ${
+                        selectedMap === map.id
+                          ? 'ring-2 ring-primary bg-primary/5'
+                          : 'hover:bg-muted/50'
+                      }`
+                    : 'opacity-60 cursor-not-allowed'
+                }`}
+                onClick={() => unlocked && onSelectMap(map.id)}
+              >
+                <div className="space-y-3">
+                  {/* Map Preview Circle */}
+                  <div className="relative w-full aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-muted to-accent/30 flex items-center justify-center">
+                    <div
+                      className="w-16 h-16 rounded-full opacity-60"
+                      style={{ backgroundColor: map.color }}
+                    />
+                    {!unlocked && (
+                      <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center">
+                        <Lock className="h-8 w-8 text-muted-foreground" />
+                      </div>
+                    )}
+                    {selectedMap === map.id && unlocked && (
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        className="absolute top-2 right-2 w-8 h-8 rounded-full bg-primary flex items-center justify-center"
+                      >
+                        <Check className="h-5 w-5 text-primary-foreground" />
+                      </motion.div>
+                    )}
                   </div>
-                  <p className="text-xs text-muted-foreground">{map.description}</p>
+
+                  {/* Map Info */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-semibold text-foreground">{map.name}</h3>
+                      <span
+                        className={`text-xs px-2 py-1 rounded-full ${getDifficultyColor(
+                          map.difficulty
+                        )}`}
+                      >
+                        {map.difficulty}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{map.description}</p>
+                    
+                    {!unlocked && requirement && (
+                      <div className="pt-2 border-t border-border">
+                        <p className="text-xs text-muted-foreground">
+                          🔒 Win {requirement.wins} games to unlock
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </Card>
-          </motion.div>
-        ))}
+              </Card>
+            </motion.div>
+          );
+        })}
       </div>
 
       {/* Confirm Button */}
@@ -92,7 +120,7 @@ const MapSelector = ({ selectedMap, onSelectMap, onConfirm }) => {
         <Button
           className="btn-game btn-primary text-lg h-14 px-8"
           onClick={onConfirm}
-          disabled={!selectedMap}
+          disabled={!selectedMap || !isMapUnlocked(selectedMap, userWins)}
         >
           Start Game
           <ChevronRight className="ml-2 h-5 w-5" />
