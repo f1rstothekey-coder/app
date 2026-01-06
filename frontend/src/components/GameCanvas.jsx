@@ -314,10 +314,59 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
     const canvas = render.canvas;
     canvas.style.pointerEvents = 'none'; // Disable Matter.js mouse, we'll handle it ourselves
 
+    // Initialize trail canvas
+    let trailCtx = null;
+    if (trailCanvasRef.current) {
+      trailCanvasRef.current.width = width;
+      trailCanvasRef.current.height = height;
+      trailCtx = trailCanvasRef.current.getContext('2d');
+    }
+
     // Manual physics loop - ensures engine updates continuously
     let animationFrameId;
     const runner = () => {
       Engine.update(engine, 1000 / 60); // 60 FPS
+      
+      // Update trail history (track marble positions)
+      if (player1Marble && player2Marble) {
+        const speed1 = Math.sqrt(player1Marble.velocity.x ** 2 + player1Marble.velocity.y ** 2);
+        const speed2 = Math.sqrt(player2Marble.velocity.x ** 2 + player2Marble.velocity.y ** 2);
+        
+        // Only add trail points when marble is moving
+        if (speed1 > 0.5) {
+          trailHistoryRef.current.player1.push({ 
+            x: player1Marble.position.x, 
+            y: player1Marble.position.y 
+          });
+          if (trailHistoryRef.current.player1.length > maxTrailLength) {
+            trailHistoryRef.current.player1.shift();
+          }
+        } else {
+          // Gradually fade trail when not moving
+          if (trailHistoryRef.current.player1.length > 0) {
+            trailHistoryRef.current.player1.shift();
+          }
+        }
+        
+        if (speed2 > 0.5) {
+          trailHistoryRef.current.player2.push({ 
+            x: player2Marble.position.x, 
+            y: player2Marble.position.y 
+          });
+          if (trailHistoryRef.current.player2.length > maxTrailLength) {
+            trailHistoryRef.current.player2.shift();
+          }
+        } else {
+          if (trailHistoryRef.current.player2.length > 0) {
+            trailHistoryRef.current.player2.shift();
+          }
+        }
+        
+        // Render trails
+        if (trailCtx) {
+          renderTrails(trailCtx, width, height);
+        }
+      }
       
       // Bounds checking - reset marbles if they escape
       if (player1Marble && player2Marble) {
@@ -331,6 +380,7 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
           console.log('Player 1 marble escaped! Resetting position...');
           Body.setPosition(player1Marble, { x: width * 0.2, y: height * 0.5 });
           Body.setVelocity(player1Marble, { x: 0, y: 0 });
+          trailHistoryRef.current.player1 = []; // Clear trail on reset
         }
         
         // Check Player 2 marble
@@ -341,6 +391,7 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
           console.log('Player 2 marble escaped! Resetting position...');
           Body.setPosition(player2Marble, { x: width * 0.8, y: height * 0.5 });
           Body.setVelocity(player2Marble, { x: 0, y: 0 });
+          trailHistoryRef.current.player2 = []; // Clear trail on reset
         }
       }
       
