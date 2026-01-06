@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Matter from 'matter-js';
 import { toast } from 'sonner';
 import { getMapById } from '../data/mapConfigs';
 
 const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, selectedMap = 'classic', marbleCustomization }) => {
   const canvasRef = useRef(null);
+  const trailCanvasRef = useRef(null);
   const engineRef = useRef(null);
   const renderRef = useRef(null);
   const player1MarbleRef = useRef(null);
@@ -16,6 +17,13 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
   const [aimVector, setAimVector] = useState({ x: 0, y: 0 });
   const [dragStart, setDragStart] = useState(null);
   const lastShotPlayerRef = useRef(null); // Track who made the last shot
+  
+  // Trail effect state
+  const trailHistoryRef = useRef({
+    player1: [],
+    player2: []
+  });
+  const maxTrailLength = 20; // Number of trail particles
 
   useEffect(() => {
     if (!canvasRef.current) return;
