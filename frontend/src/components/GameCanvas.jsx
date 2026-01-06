@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
 import { toast } from 'sonner';
+import { getMapById } from '../data/mapConfigs';
 
-const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }) => {
+const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, selectedMap = 'classic' }) => {
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const renderRef = useRef(null);
