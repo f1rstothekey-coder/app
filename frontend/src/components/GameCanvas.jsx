@@ -80,49 +80,32 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
       })
     ];
 
-    // Create obstacles
-    const obstacles = [
-      // Center obstacle
-      Bodies.rectangle(width / 2, height / 2, 80, 80, {
-        isStatic: true,
-        chamfer: { radius: 10 },
-        render: {
-          fillStyle: 'hsl(30 20% 82%)'
-        }
-      }),
-      // Top-left obstacle
-      Bodies.circle(width * 0.3, height * 0.3, 30, {
-        isStatic: true,
-        render: {
-          fillStyle: 'hsl(30 20% 82%)'
-        }
-      }),
-      // Top-right obstacle
-      Bodies.circle(width * 0.7, height * 0.3, 30, {
-        isStatic: true,
-        render: {
-          fillStyle: 'hsl(30 20% 82%)'
-        }
-      }),
-      // Bottom-left obstacle
-      Bodies.rectangle(width * 0.3, height * 0.7, 60, 40, {
-        isStatic: true,
-        angle: Math.PI / 6,
-        chamfer: { radius: 8 },
-        render: {
-          fillStyle: 'hsl(30 20% 82%)'
-        }
-      }),
-      // Bottom-right obstacle
-      Bodies.rectangle(width * 0.7, height * 0.7, 60, 40, {
-        isStatic: true,
-        angle: -Math.PI / 6,
-        chamfer: { radius: 8 },
-        render: {
-          fillStyle: 'hsl(30 20% 82%)'
-        }
-      })
-    ];
+    // Create obstacles based on selected map
+    const mapConfig = getMapById(selectedMap);
+    const obstacleConfigs = mapConfig.obstacles(width, height);
+    
+    const obstacles = obstacleConfigs.map(config => {
+      if (config.type === 'circle') {
+        return Bodies.circle(config.x, config.y, config.radius, {
+          isStatic: true,
+          render: {
+            fillStyle: 'hsl(30 20% 82%)'
+          },
+          ...config.options
+        });
+      } else if (config.type === 'rectangle') {
+        return Bodies.rectangle(config.x, config.y, config.width, config.height, {
+          isStatic: true,
+          render: {
+            fillStyle: 'hsl(30 20% 82%)'
+          },
+          ...config.options
+        });
+      }
+      return null;
+    }).filter(Boolean);
+
+    console.log(`Loaded map: ${mapConfig.name} with ${obstacles.length} obstacles`);
 
     // Create player marbles
     const marbleRadius = 20;
