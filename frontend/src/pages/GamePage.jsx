@@ -76,8 +76,8 @@ export default function GamePage() {
       
       console.log('New scores after hit:', newScores);
       
-      // Check if game is won (first to 10 points)
-      if (newScores[hitPlayer] >= 10) {
+      // Check if game is won (reached point cap)
+      if (newScores[hitPlayer] >= pointCap) {
         handleGameEnd(playerWhoScored, newScores);
       }
       
@@ -85,7 +85,7 @@ export default function GamePage() {
     });
     
     toast.success(`Player ${playerWhoScored} scored!`, {
-      description: `+1 point`,
+      description: `+1 point • ${pointCap - (scores[hitPlayer] + 1)} to win`,
     });
   };
 
