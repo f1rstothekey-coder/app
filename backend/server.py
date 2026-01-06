@@ -1,15 +1,22 @@
-from fastapi import FastAPI, APIRouter
+"""
+Arena Marbles - Online Multiplayer Game Server
+WebSocket-based real-time game synchronization
+"""
+from fastapi import FastAPI, APIRouter, WebSocket, WebSocketDisconnect
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
+import json
+import random
+import string
+import asyncio
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
+from typing import List, Dict, Optional, Set
 from datetime import datetime, timezone
-
+import uuid
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,63 +26,11 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# Create the main app
+app = FastAPI(title="Arena Marbles API")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
-
-
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
-
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
-
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
-
-# Include the router in the main app
-app.include_router(api_router)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 # Configure logging
 logging.basicConfig(
@@ -83,6 +38,509 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+# ============================================================================
+# MODELS
+# ============================================================================
+
+class Player(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    connected: bool = True
+    color: str = "hsl(150 40% 60%)"
+    trail: str = "none"
+
+class GameRoom(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    code: str  # 6-character room code
+    host_id: str
+    guest_id: Optional[str] = None
+    host_name: str
+    guest_name: Optional[str] = None
+    status: str = "waiting"  # waiting, playing, finished
+    selected_map: str = "classic"
+    point_cap: int = 10
+    scores: Dict[str, int] = {"host": 0, "guest": 0}
+    current_turn: str = "host"  # host or guest
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    game_state: Dict = {}
+
+class MatchmakingEntry(BaseModel):
+    player_id: str
+    player_name: str
+    websocket_id: str
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CreateRoomRequest(BaseModel):
+    player_name: str
+    player_id: Optional[str] = None
+
+class JoinRoomRequest(BaseModel):
+    room_code: str
+    player_name: str
+    player_id: Optional[str] = None
+
+class QuickMatchRequest(BaseModel):
+    player_name: str
+    player_id: Optional[str] = None
+
+# ============================================================================
+# GAME MANAGER - Handles all game state and connections
+# ============================================================================
+
+class GameManager:
+    def __init__(self):
+        self.active_connections: Dict[str, WebSocket] = {}  # player_id -> websocket
+        self.player_rooms: Dict[str, str] = {}  # player_id -> room_id
+        self.rooms: Dict[str, GameRoom] = {}  # room_id -> GameRoom
+        self.matchmaking_queue: List[Dict] = []  # Players waiting for match
+        self.lock = asyncio.Lock()
+    
+    def generate_room_code(self) -> str:
+        """Generate a unique 6-character room code"""
+        while True:
+            code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+            if code not in [r.code for r in self.rooms.values()]:
+                return code
+    
+    async def connect(self, websocket: WebSocket, player_id: str):
+        """Register a new WebSocket connection"""
+        await websocket.accept()
+        self.active_connections[player_id] = websocket
+        logger.info(f"Player {player_id} connected. Total connections: {len(self.active_connections)}")
+    
+    async def disconnect(self, player_id: str):
+        """Handle player disconnection"""
+        if player_id in self.active_connections:
+            del self.active_connections[player_id]
+        
+        # Remove from matchmaking queue
+        self.matchmaking_queue = [p for p in self.matchmaking_queue if p['player_id'] != player_id]
+        
+        # Handle room disconnection
+        if player_id in self.player_rooms:
+            room_id = self.player_rooms[player_id]
+            if room_id in self.rooms:
+                room = self.rooms[room_id]
+                await self.handle_player_disconnect(room, player_id)
+            del self.player_rooms[player_id]
+        
+        logger.info(f"Player {player_id} disconnected. Total connections: {len(self.active_connections)}")
+    
+    async def handle_player_disconnect(self, room: GameRoom, player_id: str):
+        """Notify other player when opponent disconnects"""
+        other_player_id = None
+        if room.host_id == player_id:
+            other_player_id = room.guest_id
+        elif room.guest_id == player_id:
+            other_player_id = room.host_id
+        
+        if other_player_id and other_player_id in self.active_connections:
+            await self.send_to_player(other_player_id, {
+                "type": "opponent_disconnected",
+                "message": "Your opponent has disconnected"
+            })
+        
+        # Mark room as finished
+        room.status = "finished"
+    
+    async def send_to_player(self, player_id: str, message: dict):
+        """Send message to a specific player"""
+        if player_id in self.active_connections:
+            try:
+                await self.active_connections[player_id].send_json(message)
+            except Exception as e:
+                logger.error(f"Error sending to player {player_id}: {e}")
+    
+    async def broadcast_to_room(self, room_id: str, message: dict, exclude_player: str = None):
+        """Send message to all players in a room"""
+        if room_id not in self.rooms:
+            return
+        
+        room = self.rooms[room_id]
+        players = [room.host_id]
+        if room.guest_id:
+            players.append(room.guest_id)
+        
+        for player_id in players:
+            if player_id != exclude_player:
+                await self.send_to_player(player_id, message)
+    
+    async def create_room(self, host_id: str, host_name: str, selected_map: str = "classic", point_cap: int = 10) -> GameRoom:
+        """Create a new game room"""
+        room = GameRoom(
+            code=self.generate_room_code(),
+            host_id=host_id,
+            host_name=host_name,
+            selected_map=selected_map,
+            point_cap=point_cap
+        )
+        self.rooms[room.id] = room
+        self.player_rooms[host_id] = room.id
+        
+        # Save to database
+        await db.game_rooms.insert_one({
+            **room.model_dump(),
+            'created_at': room.created_at.isoformat()
+        })
+        
+        logger.info(f"Room created: {room.code} by {host_name}")
+        return room
+    
+    async def join_room(self, room_code: str, guest_id: str, guest_name: str) -> Optional[GameRoom]:
+        """Join an existing room by code"""
+        for room in self.rooms.values():
+            if room.code == room_code and room.status == "waiting":
+                room.guest_id = guest_id
+                room.guest_name = guest_name
+                room.status = "playing"
+                self.player_rooms[guest_id] = room.id
+                
+                # Update in database
+                await db.game_rooms.update_one(
+                    {"id": room.id},
+                    {"$set": {"guest_id": guest_id, "guest_name": guest_name, "status": "playing"}}
+                )
+                
+                # Notify host
+                await self.send_to_player(room.host_id, {
+                    "type": "player_joined",
+                    "guest_name": guest_name,
+                    "room": room.model_dump()
+                })
+                
+                logger.info(f"Player {guest_name} joined room {room_code}")
+                return room
+        return None
+    
+    async def find_match(self, player_id: str, player_name: str) -> Optional[GameRoom]:
+        """Try to find a match or add to queue"""
+        async with self.lock:
+            # Check if there's someone waiting
+            if self.matchmaking_queue:
+                # Found a match!
+                opponent = self.matchmaking_queue.pop(0)
+                
+                # Create room with opponent as host
+                room = await self.create_room(
+                    host_id=opponent['player_id'],
+                    host_name=opponent['player_name']
+                )
+                
+                # Join as guest
+                room.guest_id = player_id
+                room.guest_name = player_name
+                room.status = "playing"
+                self.player_rooms[player_id] = room.id
+                
+                # Notify both players
+                await self.send_to_player(opponent['player_id'], {
+                    "type": "match_found",
+                    "room": room.model_dump(),
+                    "role": "host"
+                })
+                
+                logger.info(f"Match found: {opponent['player_name']} vs {player_name}")
+                return room
+            else:
+                # Add to queue
+                self.matchmaking_queue.append({
+                    'player_id': player_id,
+                    'player_name': player_name,
+                    'timestamp': datetime.now(timezone.utc)
+                })
+                logger.info(f"Player {player_name} added to matchmaking queue. Queue size: {len(self.matchmaking_queue)}")
+                return None
+    
+    async def cancel_matchmaking(self, player_id: str):
+        """Remove player from matchmaking queue"""
+        self.matchmaking_queue = [p for p in self.matchmaking_queue if p['player_id'] != player_id]
+    
+    def get_room_by_player(self, player_id: str) -> Optional[GameRoom]:
+        """Get the room a player is in"""
+        if player_id in self.player_rooms:
+            room_id = self.player_rooms[player_id]
+            return self.rooms.get(room_id)
+        return None
+    
+    async def update_game_state(self, room_id: str, game_state: dict, from_player: str):
+        """Update and broadcast game state"""
+        if room_id not in self.rooms:
+            return
+        
+        room = self.rooms[room_id]
+        room.game_state = game_state
+        
+        # Broadcast to other player
+        await self.broadcast_to_room(room_id, {
+            "type": "game_state_update",
+            "game_state": game_state
+        }, exclude_player=from_player)
+    
+    async def process_game_action(self, room_id: str, action: dict, from_player: str):
+        """Process a game action (marble shot, score, etc.)"""
+        if room_id not in self.rooms:
+            return
+        
+        room = self.rooms[room_id]
+        action_type = action.get('action_type')
+        
+        if action_type == 'marble_shot':
+            # Broadcast marble shot to opponent
+            await self.broadcast_to_room(room_id, {
+                "type": "opponent_shot",
+                "marble_position": action.get('marble_position'),
+                "velocity": action.get('velocity'),
+                "player": "host" if from_player == room.host_id else "guest"
+            }, exclude_player=from_player)
+        
+        elif action_type == 'score':
+            # Update scores
+            scorer = "host" if from_player == room.host_id else "guest"
+            room.scores[scorer] = action.get('new_score', room.scores[scorer] + 1)
+            
+            # Check for win
+            if room.scores[scorer] >= room.point_cap:
+                room.status = "finished"
+                await self.broadcast_to_room(room_id, {
+                    "type": "game_over",
+                    "winner": scorer,
+                    "final_scores": room.scores
+                })
+            else:
+                await self.broadcast_to_room(room_id, {
+                    "type": "score_update",
+                    "scores": room.scores,
+                    "scorer": scorer
+                })
+        
+        elif action_type == 'turn_end':
+            # Switch turns
+            room.current_turn = "guest" if room.current_turn == "host" else "host"
+            await self.broadcast_to_room(room_id, {
+                "type": "turn_change",
+                "current_turn": room.current_turn
+            })
+        
+        elif action_type == 'marble_position':
+            # Sync marble positions
+            await self.broadcast_to_room(room_id, {
+                "type": "marble_sync",
+                "positions": action.get('positions')
+            }, exclude_player=from_player)
+
+# Global game manager instance
+game_manager = GameManager()
+
+# ============================================================================
+# REST API ENDPOINTS
+# ============================================================================
+
+@api_router.get("/")
+async def root():
+    return {"message": "Arena Marbles API", "version": "2.0", "multiplayer": True}
+
+@api_router.post("/rooms/create")
+async def create_room(request: CreateRoomRequest):
+    """Create a new game room"""
+    player_id = request.player_id or str(uuid.uuid4())
+    room = await game_manager.create_room(player_id, request.player_name)
+    return {
+        "success": True,
+        "room": room.model_dump(),
+        "player_id": player_id,
+        "role": "host"
+    }
+
+@api_router.post("/rooms/join")
+async def join_room(request: JoinRoomRequest):
+    """Join an existing room by code"""
+    player_id = request.player_id or str(uuid.uuid4())
+    room = await game_manager.join_room(request.room_code.upper(), player_id, request.player_name)
+    
+    if room:
+        return {
+            "success": True,
+            "room": room.model_dump(),
+            "player_id": player_id,
+            "role": "guest"
+        }
+    else:
+        return {
+            "success": False,
+            "error": "Room not found or already full"
+        }
+
+@api_router.get("/rooms/{room_code}")
+async def get_room(room_code: str):
+    """Get room info by code"""
+    for room in game_manager.rooms.values():
+        if room.code == room_code.upper():
+            return {"success": True, "room": room.model_dump()}
+    return {"success": False, "error": "Room not found"}
+
+@api_router.get("/matchmaking/status")
+async def matchmaking_status():
+    """Get current matchmaking queue status"""
+    return {
+        "queue_size": len(game_manager.matchmaking_queue),
+        "active_rooms": len([r for r in game_manager.rooms.values() if r.status == "playing"]),
+        "waiting_rooms": len([r for r in game_manager.rooms.values() if r.status == "waiting"])
+    }
+
+@api_router.get("/leaderboard")
+async def get_leaderboard():
+    """Get global leaderboard"""
+    # Aggregate wins from completed games
+    pipeline = [
+        {"$match": {"status": "finished"}},
+        {"$group": {
+            "_id": None,
+            "games": {"$push": "$$ROOT"}
+        }}
+    ]
+    # For now, return empty leaderboard - would need player stats collection
+    return {"leaderboard": []}
+
+# ============================================================================
+# WEBSOCKET ENDPOINT
+# ============================================================================
+
+@api_router.websocket("/ws/{player_id}")
+async def websocket_endpoint(websocket: WebSocket, player_id: str):
+    """Main WebSocket connection for real-time game communication"""
+    await game_manager.connect(websocket, player_id)
+    
+    try:
+        while True:
+            data = await websocket.receive_json()
+            message_type = data.get('type')
+            
+            if message_type == 'ping':
+                await websocket.send_json({"type": "pong"})
+            
+            elif message_type == 'quick_match':
+                player_name = data.get('player_name', 'Player')
+                room = await game_manager.find_match(player_id, player_name)
+                
+                if room:
+                    await websocket.send_json({
+                        "type": "match_found",
+                        "room": room.model_dump(),
+                        "role": "guest"
+                    })
+                else:
+                    await websocket.send_json({
+                        "type": "matchmaking_queued",
+                        "message": "Looking for opponent...",
+                        "queue_position": len(game_manager.matchmaking_queue)
+                    })
+            
+            elif message_type == 'cancel_matchmaking':
+                await game_manager.cancel_matchmaking(player_id)
+                await websocket.send_json({
+                    "type": "matchmaking_cancelled"
+                })
+            
+            elif message_type == 'create_room':
+                player_name = data.get('player_name', 'Player')
+                selected_map = data.get('selected_map', 'classic')
+                point_cap = data.get('point_cap', 10)
+                room = await game_manager.create_room(player_id, player_name, selected_map, point_cap)
+                await websocket.send_json({
+                    "type": "room_created",
+                    "room": room.model_dump(),
+                    "role": "host"
+                })
+            
+            elif message_type == 'join_room':
+                room_code = data.get('room_code', '').upper()
+                player_name = data.get('player_name', 'Player')
+                room = await game_manager.join_room(room_code, player_id, player_name)
+                
+                if room:
+                    await websocket.send_json({
+                        "type": "room_joined",
+                        "room": room.model_dump(),
+                        "role": "guest"
+                    })
+                else:
+                    await websocket.send_json({
+                        "type": "error",
+                        "message": "Room not found or already full"
+                    })
+            
+            elif message_type == 'game_action':
+                room = game_manager.get_room_by_player(player_id)
+                if room:
+                    await game_manager.process_game_action(room.id, data.get('action', {}), player_id)
+            
+            elif message_type == 'game_state':
+                room = game_manager.get_room_by_player(player_id)
+                if room:
+                    await game_manager.update_game_state(room.id, data.get('state', {}), player_id)
+            
+            elif message_type == 'chat':
+                room = game_manager.get_room_by_player(player_id)
+                if room:
+                    await game_manager.broadcast_to_room(room.id, {
+                        "type": "chat",
+                        "from": "host" if player_id == room.host_id else "guest",
+                        "message": data.get('message', '')
+                    }, exclude_player=player_id)
+            
+            elif message_type == 'leave_room':
+                await game_manager.disconnect(player_id)
+                # Reconnect without room
+                await game_manager.connect(websocket, player_id)
+                await websocket.send_json({
+                    "type": "room_left"
+                })
+            
+            elif message_type == 'rematch_request':
+                room = game_manager.get_room_by_player(player_id)
+                if room:
+                    await game_manager.broadcast_to_room(room.id, {
+                        "type": "rematch_request",
+                        "from": "host" if player_id == room.host_id else "guest"
+                    }, exclude_player=player_id)
+            
+            elif message_type == 'rematch_accept':
+                room = game_manager.get_room_by_player(player_id)
+                if room:
+                    # Reset room for rematch
+                    room.scores = {"host": 0, "guest": 0}
+                    room.current_turn = "host"
+                    room.status = "playing"
+                    room.game_state = {}
+                    
+                    await game_manager.broadcast_to_room(room.id, {
+                        "type": "rematch_started",
+                        "room": room.model_dump()
+                    })
+    
+    except WebSocketDisconnect:
+        await game_manager.disconnect(player_id)
+    except Exception as e:
+        logger.error(f"WebSocket error for player {player_id}: {e}")
+        await game_manager.disconnect(player_id)
+
+# ============================================================================
+# APP SETUP
+# ============================================================================
+
+# Include the router in the main app
+app.include_router(api_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
