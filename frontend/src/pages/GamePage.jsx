@@ -303,6 +303,23 @@ export default function GamePage() {
             <GameRules onClose={() => setShowRules(false)} />
           )}
         </AnimatePresence>
+
+        {/* Profile Screen */}
+        <AnimatePresence>
+          {showProfile && (
+            <ProfileScreen onClose={() => setShowProfile(false)} />
+          )}
+        </AnimatePresence>
+
+        {/* Customization Screen */}
+        <AnimatePresence>
+          {showCustomization && (
+            <CustomizationScreen 
+              onClose={() => setShowCustomization(false)}
+              onApply={(customization) => setMarbleCustomization(customization)}
+            />
+          )}
+        </AnimatePresence>
       </main>
 
       {/* Footer */}
