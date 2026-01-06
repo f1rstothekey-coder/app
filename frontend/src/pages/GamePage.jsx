@@ -377,6 +377,13 @@ export default function GamePage() {
             />
           )}
         </AnimatePresence>
+
+        {/* Leaderboard Screen */}
+        <AnimatePresence>
+          {showLeaderboard && (
+            <LeaderboardScreen onClose={() => setShowLeaderboard(false)} />
+          )}
+        </AnimatePresence>
       </main>
 
       {/* Footer */}
