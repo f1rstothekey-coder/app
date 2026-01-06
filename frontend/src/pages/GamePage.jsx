@@ -143,7 +143,24 @@ export default function GamePage() {
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
+            className="flex items-center gap-2"
           >
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-xl"
+              onClick={() => setShowProfile(true)}
+            >
+              <User className="h-5 w-5" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-xl"
+              onClick={() => setShowCustomization(true)}
+            >
+              <Palette className="h-5 w-5" />
+            </Button>
             <Button
               variant="outline"
               size="icon"
