@@ -51,33 +51,8 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
     }
   }, []);
 
-  // Render trails on the trail canvas
-  const renderTrails = useCallback((ctx, width, height) => {
-    if (!ctx) return;
-    
-    // Clear the trail canvas
-    ctx.clearRect(0, 0, width, height);
-    
-    const player1Trail = marbleCustomization?.player1Trail || 'none';
-    const player2Trail = marbleCustomization?.player2Trail || 'none';
-    const player1Color = marbleCustomization?.player1Color || 'hsl(150 40% 60%)';
-    const player2Color = marbleCustomization?.player2Color || 'hsl(200 45% 65%)';
-    
-    // Render Player 1 trail
-    if (player1Trail !== 'none' && trailHistoryRef.current.player1.length > 1) {
-      const colors = getTrailColors(player1Trail, player1Color);
-      renderTrailEffect(ctx, trailHistoryRef.current.player1, colors, player1Trail);
-    }
-    
-    // Render Player 2 trail
-    if (player2Trail !== 'none' && trailHistoryRef.current.player2.length > 1) {
-      const colors = getTrailColors(player2Trail, player2Color);
-      renderTrailEffect(ctx, trailHistoryRef.current.player2, colors, player2Trail);
-    }
-  }, [marbleCustomization, getTrailColors]);
-
-  // Render individual trail effect
-  const renderTrailEffect = (ctx, positions, colors, trailType) => {
+  // Render individual trail effect (defined before renderTrails)
+  const renderTrailEffect = useCallback((ctx, positions, colors, trailType) => {
     if (positions.length < 2) return;
     
     for (let i = 0; i < positions.length - 1; i++) {
@@ -144,7 +119,32 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
         ctx.restore();
       }
     }
-  };
+  }, [hslToHsla]);
+
+  // Render trails on the trail canvas
+  const renderTrails = useCallback((ctx, width, height) => {
+    if (!ctx) return;
+    
+    // Clear the trail canvas
+    ctx.clearRect(0, 0, width, height);
+    
+    const player1Trail = marbleCustomization?.player1Trail || 'none';
+    const player2Trail = marbleCustomization?.player2Trail || 'none';
+    const player1Color = marbleCustomization?.player1Color || 'hsl(150 40% 60%)';
+    const player2Color = marbleCustomization?.player2Color || 'hsl(200 45% 65%)';
+    
+    // Render Player 1 trail
+    if (player1Trail !== 'none' && trailHistoryRef.current.player1.length > 1) {
+      const colors = getTrailColors(player1Trail, player1Color);
+      renderTrailEffect(ctx, trailHistoryRef.current.player1, colors, player1Trail);
+    }
+    
+    // Render Player 2 trail
+    if (player2Trail !== 'none' && trailHistoryRef.current.player2.length > 1) {
+      const colors = getTrailColors(player2Trail, player2Color);
+      renderTrailEffect(ctx, trailHistoryRef.current.player2, colors, player2Trail);
+    }
+  }, [marbleCustomization, getTrailColors, renderTrailEffect]);
 
   useEffect(() => {
     if (!canvasRef.current) return;
