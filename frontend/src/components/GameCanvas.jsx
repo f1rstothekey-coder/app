@@ -196,7 +196,7 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
       Engine.clear(engine);
       render.canvas.remove();
     };
-  }, [gameState, currentPlayer, resetTrigger]);
+  }, [resetTrigger]); // Only recreate engine on explicit reset, not on turn changes
 
   // Unified handler for both mouse and touch
   const getPointerPosition = (e) => {
