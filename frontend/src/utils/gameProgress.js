@@ -82,7 +82,27 @@ export const getUserData = () => {
       saveUserData(initialData);
       return initialData;
     }
-    return JSON.parse(data);
+    
+    const parsed = JSON.parse(data);
+    
+    // Migrate: Ensure all default trails are unlocked for existing users
+    const defaultTrails = ['none', 'glow', 'fire', 'rainbow'];
+    if (parsed.unlockedCustomizations && parsed.unlockedCustomizations.trails) {
+      const existingTrails = parsed.unlockedCustomizations.trails;
+      const needsUpdate = defaultTrails.some(trail => !existingTrails.includes(trail));
+      
+      if (needsUpdate) {
+        // Add any missing default trails
+        defaultTrails.forEach(trail => {
+          if (!existingTrails.includes(trail)) {
+            existingTrails.push(trail);
+          }
+        });
+        saveUserData(parsed);
+      }
+    }
+    
+    return parsed;
   } catch (error) {
     console.error('Error loading user data:', error);
     return getInitialUserData();
