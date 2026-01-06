@@ -184,7 +184,7 @@ export const MAPS = {
         x: width * 0.35,
         y: height * 0.3,
         width: 15,
-        height: 150,
+        height: height * 0.4, // 40% of canvas height
         options: { chamfer: { radius: 5 } }
       },
       {
@@ -192,14 +192,14 @@ export const MAPS = {
         x: width * 0.65,
         y: height * 0.7,
         width: 15,
-        height: 150,
+        height: height * 0.4, // 40% of canvas height
         options: { chamfer: { radius: 5 } }
       },
       {
         type: 'rectangle',
         x: width * 0.5,
         y: height * 0.35,
-        width: 120,
+        width: width * 0.25, // Relative width
         height: 15,
         options: { chamfer: { radius: 5 } }
       },
@@ -207,7 +207,7 @@ export const MAPS = {
         type: 'rectangle',
         x: width * 0.5,
         y: height * 0.65,
-        width: 120,
+        width: width * 0.25, // Relative width
         height: 15,
         options: { chamfer: { radius: 5 } }
       },
