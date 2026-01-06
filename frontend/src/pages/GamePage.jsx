@@ -54,11 +54,18 @@ export default function GamePage() {
 
   const handleHit = () => {
     const hitPlayer = currentPlayer === 1 ? 'player1' : 'player2';
+    console.log('=== HIT DETECTED ===');
+    console.log('Current player:', currentPlayer);
+    console.log('Incrementing score for:', hitPlayer);
+    console.log('Current scores before:', scores);
+    
     setScores(prev => {
       const newScores = {
         ...prev,
         [hitPlayer]: prev[hitPlayer] + 1
       };
+      
+      console.log('New scores after hit:', newScores);
       
       // Check if game is won (first to 10 points)
       if (newScores[hitPlayer] >= 10) {
@@ -118,7 +125,13 @@ export default function GamePage() {
   };
 
   const switchTurn = () => {
-    setCurrentPlayer(prev => prev === 1 ? 2 : 1);
+    console.log('=== SWITCHING TURN ===');
+    console.log('From player:', currentPlayer);
+    setCurrentPlayer(prev => {
+      const newPlayer = prev === 1 ? 2 : 1;
+      console.log('To player:', newPlayer);
+      return newPlayer;
+    });
   };
 
   return (
