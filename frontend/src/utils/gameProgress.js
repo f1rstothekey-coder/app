@@ -49,19 +49,19 @@ const getInitialUserData = () => ({
     totalHits: 0,
     perfectGames: 0 // Games won with opponent at 0
   },
-  unlockedMaps: ['classic', 'openField'],
+  unlockedMaps: ['classic', 'openField', 'corridor'],
   unlockedCustomizations: {
     colors: ['hsl(150 40% 60%)', 'hsl(200 45% 65%)'], // Default colors
     skins: ['default'],
-    trails: ['none']
+    trails: ['none', 'glow', 'fire', 'rainbow'] // All trails unlocked for testing
   },
   currentCustomization: {
     player1Color: 'hsl(150 40% 60%)',
     player2Color: 'hsl(200 45% 65%)',
     player1Skin: 'default',
     player2Skin: 'default',
-    player1Trail: 'none',
-    player2Trail: 'none'
+    player1Trail: 'glow', // Default to glow for demo
+    player2Trail: 'fire'  // Default to fire for demo
   },
   achievements: {},
   dailyChallenges: {
