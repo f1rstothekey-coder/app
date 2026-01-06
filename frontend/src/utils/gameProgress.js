@@ -83,7 +83,30 @@ export const getUserData = () => {
       saveUserData(initialData);
       return initialData;
     }
-    return JSON.parse(data);
+    
+    const parsed = JSON.parse(data);
+    
+    // Merge with initial data to ensure all fields exist
+    const initialData = getInitialUserData();
+    const merged = {
+      ...initialData,
+      ...parsed,
+      stats: { ...initialData.stats, ...parsed.stats },
+      unlockedCustomizations: { 
+        ...initialData.unlockedCustomizations, 
+        ...parsed.unlockedCustomizations 
+      },
+      currentCustomization: { 
+        ...initialData.currentCustomization, 
+        ...parsed.currentCustomization 
+      },
+      dailyChallenges: { 
+        ...initialData.dailyChallenges, 
+        ...parsed.dailyChallenges 
+      }
+    };
+    
+    return merged;
   } catch (error) {
     console.error('Error loading user data:', error);
     return getInitialUserData();
