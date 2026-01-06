@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
-import { Check, ChevronRight, Lock } from 'lucide-react';
+import { Check, ChevronRight, Lock, Trophy } from 'lucide-react';
 import { getMapList } from '../data/mapConfigs';
 import { getUserData, isMapUnlocked, MAP_UNLOCK_REQUIREMENTS } from '../utils/gameProgress';
 
