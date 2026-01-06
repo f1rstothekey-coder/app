@@ -126,6 +126,7 @@ export default function GamePage() {
               onHit={handleHit}
               onTurnEnd={switchTurn}
               resetTrigger={resetTrigger}
+              selectedMap={selectedMap}
             />
           </motion.div>
 
