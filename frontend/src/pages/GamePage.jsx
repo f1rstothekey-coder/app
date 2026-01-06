@@ -1,0 +1,197 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import GameCanvas from '../components/GameCanvas';
+import Scoreboard from '../components/Scoreboard';
+import GameControls from '../components/GameControls';
+import GameRules from '../components/GameRules';
+import { Button } from '../components/ui/button';
+import { Play, RotateCcw, Info } from 'lucide-react';
+import { toast } from 'sonner';
+
+export default function GamePage() {
+  const [gameState, setGameState] = useState('menu'); // menu, playing, paused
+  const [scores, setScores] = useState({ player1: 0, player2: 0 });
+  const [currentPlayer, setCurrentPlayer] = useState(1);
+  const [showRules, setShowRules] = useState(false);
+  const [resetTrigger, setResetTrigger] = useState(0);
+
+  const startGame = () => {
+    setGameState('playing');
+    setScores({ player1: 0, player2: 0 });
+    setCurrentPlayer(1);
+    setResetTrigger(prev => prev + 1);
+    toast.success('Game Started! Player 1 begins');
+  };
+
+  const resetGame = () => {
+    setGameState('menu');
+    setScores({ player1: 0, player2: 0 });
+    setCurrentPlayer(1);
+    setResetTrigger(prev => prev + 1);
+    toast.info('Game Reset');
+  };
+
+  const handleHit = () => {
+    const hitPlayer = currentPlayer === 1 ? 'player1' : 'player2';
+    setScores(prev => ({
+      ...prev,
+      [hitPlayer]: prev[hitPlayer] + 1
+    }));
+    
+    toast.success(`Player ${currentPlayer} scored!`, {
+      description: `+1 point`,
+    });
+  };
+
+  const switchTurn = () => {
+    setCurrentPlayer(prev => prev === 1 ? 2 : 1);
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-muted/20 to-accent/30">
+      {/* Header */}
+      <header className="w-full py-6 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="flex items-center gap-3"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-primary shadow-lg" />
+            </div>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Arena Marbles</h1>
+              <p className="text-sm text-muted-foreground">2-Player Battle</p>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+          >
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-xl"
+              onClick={() => setShowRules(!showRules)}
+            >
+              <Info className="h-5 w-5" />
+            </Button>
+          </motion.div>
+        </div>
+      </header>
+
+      {/* Main Game Area */}
+      <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 py-8 gap-8">
+        <div className="w-full max-w-6xl flex flex-col lg:flex-row items-start gap-8">
+          {/* Scoreboard - Left Side */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="w-full lg:w-64 order-2 lg:order-1"
+          >
+            <Scoreboard
+              scores={scores}
+              currentPlayer={currentPlayer}
+              gameState={gameState}
+            />
+          </motion.div>
+
+          {/* Game Canvas - Center */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2 }}
+            className="flex-1 order-1 lg:order-2"
+          >
+            <GameCanvas
+              gameState={gameState}
+              currentPlayer={currentPlayer}
+              onHit={handleHit}
+              onTurnEnd={switchTurn}
+              resetTrigger={resetTrigger}
+            />
+          </motion.div>
+
+          {/* Controls - Right Side */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="w-full lg:w-64 order-3"
+          >
+            <GameControls
+              gameState={gameState}
+              onStart={startGame}
+              onReset={resetGame}
+              currentPlayer={currentPlayer}
+            />
+          </motion.div>
+        </div>
+
+        {/* Game Menu Overlay */}
+        <AnimatePresence>
+          {gameState === 'menu' && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-background/80 backdrop-blur-md flex items-center justify-center z-50"
+            >
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                className="card-game max-w-md w-full mx-4 text-center space-y-6"
+              >
+                <div className="space-y-2">
+                  <h2 className="text-4xl font-bold text-foreground">Arena Marbles</h2>
+                  <p className="text-muted-foreground">2-Player Battle Arena</p>
+                </div>
+
+                <div className="space-y-4">
+                  <Button
+                    className="w-full btn-game btn-primary text-lg h-14"
+                    onClick={startGame}
+                  >
+                    <Play className="mr-2 h-5 w-5" />
+                    Start Game
+                  </Button>
+                  
+                  <Button
+                    variant="outline"
+                    className="w-full rounded-xl text-base h-12"
+                    onClick={() => setShowRules(!showRules)}
+                  >
+                    <Info className="mr-2 h-4 w-4" />
+                    How to Play
+                  </Button>
+                </div>
+
+                <div className="pt-4 border-t border-border">
+                  <p className="text-sm text-muted-foreground">
+                    Drag your marble to aim and launch it at your opponent!
+                  </p>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Rules Panel */}
+        <AnimatePresence>
+          {showRules && (
+            <GameRules onClose={() => setShowRules(false)} />
+          )}
+        </AnimatePresence>
+      </main>
+
+      {/* Footer */}
+      <footer className="w-full py-4 px-4 text-center text-sm text-muted-foreground">
+        <p>Drag to aim • Release to launch • Hit opponent to score</p>
+      </footer>
+    </div>
+  );
+}
