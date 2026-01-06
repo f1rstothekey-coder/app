@@ -267,57 +267,58 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
     };
   }, [gameState, currentPlayer, resetTrigger]);
 
-  // Render aim line
-  useEffect(() => {
-    if (!canvasRef.current || !isDragging) return;
-
-    const canvas = renderRef.current?.canvas;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    const activeMarble = currentPlayer === 1 ? player1MarbleRef.current : player2MarbleRef.current;
-    
-    if (!activeMarble) return;
-
-    // Draw aim line
-    const drawAimLine = () => {
-      if (!isDragging) return;
-      
-      ctx.save();
-      ctx.strokeStyle = 'hsl(220 15% 40%)';
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
-      ctx.setLineDash([10, 5]);
-      
-      ctx.beginPath();
-      ctx.moveTo(activeMarble.position.x, activeMarble.position.y);
-      ctx.lineTo(
-        activeMarble.position.x + aimVector.x,
-        activeMarble.position.y + aimVector.y
-      );
-      ctx.stroke();
-      ctx.restore();
-    };
-
-    const animationId = requestAnimationFrame(function loop() {
-      drawAimLine();
-      if (isDragging) {
-        requestAnimationFrame(loop);
-      }
-    });
-
-    return () => cancelAnimationFrame(animationId);
-  }, [isDragging, aimVector, currentPlayer]);
-
   return (
     <div className="relative w-full">
       <div
         ref={canvasRef}
-        className="w-full aspect-[4/3] bg-gradient-to-br from-arena-bg to-muted/30 rounded-3xl shadow-lg overflow-hidden border-4 border-arena-border"
+        className="w-full aspect-[4/3] bg-gradient-to-br from-arena-bg to-muted/30 rounded-3xl shadow-lg overflow-hidden border-4 border-arena-border relative cursor-crosshair"
         style={{ minHeight: '400px', maxHeight: '600px' }}
       >
         {/* Canvas will be inserted here by Matter.js */}
       </div>
+      
+      {/* Aim Line Overlay - rendered with SVG for smooth display */}
+      {isDragging && dragStart && (
+        <svg 
+          className="absolute inset-0 w-full h-full pointer-events-none rounded-3xl"
+          style={{ top: 0, left: 0 }}
+        >
+          <defs>
+            <marker
+              id="arrowhead"
+              markerWidth="10"
+              markerHeight="10"
+              refX="9"
+              refY="3"
+              orient="auto"
+            >
+              <polygon
+                points="0 0, 10 3, 0 6"
+                fill="hsl(220 15% 40%)"
+              />
+            </marker>
+          </defs>
+          <line
+            x1={dragStart.x}
+            y1={dragStart.y}
+            x2={dragStart.x + aimVector.x}
+            y2={dragStart.y + aimVector.y}
+            stroke="hsl(220 15% 40%)"
+            strokeWidth="3"
+            strokeDasharray="10,5"
+            strokeLinecap="round"
+            markerEnd="url(#arrowhead)"
+          />
+          {/* Power indicator circle */}
+          <circle
+            cx={dragStart.x + aimVector.x}
+            cy={dragStart.y + aimVector.y}
+            r="8"
+            fill="hsl(220 15% 40%)"
+            fillOpacity="0.5"
+          />
+        </svg>
+      )}
       
       {/* Turn Indicator */}
       {gameState === 'playing' && (
@@ -332,8 +333,8 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
 
       {/* Dragging Indicator */}
       {isDragging && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-card/90 backdrop-blur-sm shadow-md border border-border">
-          <p className="text-xs text-muted-foreground">Release to launch!</p>
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-primary/90 backdrop-blur-sm shadow-md border border-primary-foreground/20 animate-pulse">
+          <p className="text-xs font-medium text-primary-foreground">Drag to aim • Release to launch!</p>
         </div>
       )}
     </div>
