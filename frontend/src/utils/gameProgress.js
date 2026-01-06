@@ -49,7 +49,7 @@ const getInitialUserData = () => ({
     totalHits: 0,
     perfectGames: 0 // Games won with opponent at 0
   },
-  unlockedMaps: ['classic', 'openField', 'corridor'],
+  unlockedMaps: ['classic', 'openField', 'corridor', 'splitpath'],
   unlockedCustomizations: {
     colors: ['hsl(150 40% 60%)', 'hsl(200 45% 65%)'], // Default colors
     skins: ['default'],
