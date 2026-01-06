@@ -25,15 +25,27 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
   });
   const maxTrailLength = 20; // Number of trail particles
 
+  // Helper to convert HSL to HSLA with alpha
+  const hslToHsla = (hsl, alpha) => {
+    // Handle both formats: "hsl(150 40% 60%)" and "hsl(150, 40%, 60%)"
+    const match = hsl.match(/hsl\(?\s*(\d+)\s*[,\s]\s*(\d+)%?\s*[,\s]\s*(\d+)%?\s*\)?/i);
+    if (match) {
+      const [, h, s, l] = match;
+      return `hsla(${h}, ${s}%, ${l}%, ${alpha})`;
+    }
+    // Fallback - return a default color with alpha
+    return `rgba(128, 128, 128, ${alpha})`;
+  };
+
   // Get trail colors based on trail type and marble color
   const getTrailColors = useCallback((trailType, baseColor) => {
     switch (trailType) {
       case 'glow':
         return [baseColor, baseColor, baseColor];
       case 'fire':
-        return ['hsl(30 100% 50%)', 'hsl(15 100% 50%)', 'hsl(0 100% 40%)'];
+        return ['hsl(30, 100%, 50%)', 'hsl(15, 100%, 50%)', 'hsl(0, 100%, 40%)'];
       case 'rainbow':
-        return ['hsl(0 100% 50%)', 'hsl(60 100% 50%)', 'hsl(120 100% 50%)', 'hsl(180 100% 50%)', 'hsl(240 100% 50%)', 'hsl(300 100% 50%)'];
+        return ['hsl(0, 100%, 50%)', 'hsl(60, 100%, 50%)', 'hsl(120, 100%, 50%)', 'hsl(180, 100%, 50%)', 'hsl(240, 100%, 50%)', 'hsl(300, 100%, 50%)'];
       default:
         return [];
     }
