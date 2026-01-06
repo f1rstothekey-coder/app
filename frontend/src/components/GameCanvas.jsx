@@ -91,8 +91,8 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
       if (trailType === 'glow') {
         // Glowing aura effect
         const gradient = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, size);
-        gradient.addColorStop(0, colors[0].replace(')', `, ${alpha})`).replace('hsl', 'hsla'));
-        gradient.addColorStop(1, colors[0].replace(')', ', 0)').replace('hsl', 'hsla'));
+        gradient.addColorStop(0, hslToHsla(colors[0], alpha));
+        gradient.addColorStop(1, hslToHsla(colors[0], 0));
         ctx.fillStyle = gradient;
         ctx.arc(pos.x, pos.y, size, 0, Math.PI * 2);
         ctx.fill();
@@ -102,7 +102,7 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
         const color = colors[Math.min(colorIndex, colors.length - 1)];
         const flicker = Math.random() * 0.3;
         
-        ctx.fillStyle = color.replace(')', `, ${alpha + flicker})`).replace('hsl', 'hsla');
+        ctx.fillStyle = hslToHsla(color, Math.min(alpha + flicker, 1));
         
         // Draw flame-like particles
         const offsetX = (Math.random() - 0.5) * 6;
@@ -112,7 +112,7 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
         
         // Add extra glow
         ctx.beginPath();
-        ctx.fillStyle = 'hsla(45, 100%, 70%, ' + (alpha * 0.3) + ')';
+        ctx.fillStyle = `hsla(45, 100%, 70%, ${alpha * 0.3})`;
         ctx.arc(pos.x, pos.y, size * 1.5, 0, Math.PI * 2);
         ctx.fill();
       } else if (trailType === 'rainbow') {
@@ -120,7 +120,7 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
         const colorIndex = Math.floor((i / positions.length) * colors.length) % colors.length;
         const color = colors[colorIndex];
         
-        ctx.fillStyle = color.replace(')', `, ${alpha})`).replace('hsl', 'hsla');
+        ctx.fillStyle = hslToHsla(color, alpha);
         
         // Draw sparkle shapes
         const sparkleSize = size * 0.7;
