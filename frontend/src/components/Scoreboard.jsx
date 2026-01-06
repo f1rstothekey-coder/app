@@ -98,9 +98,22 @@ const Scoreboard = ({ scores, currentPlayer, gameState, pointCap = 10 }) => {
             {gameState === 'playing' ? 'Game in Progress' : 'Waiting to Start'}
           </p>
           {gameState === 'playing' && (
-            <p className="text-xs text-muted-foreground">
-              Hit opponent to score!
-            </p>
+            <>
+              <p className="text-xs text-muted-foreground">
+                First to {pointCap} points wins!
+              </p>
+              <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                <div className="flex items-center gap-1">
+                  <div className="w-2 h-2 rounded-full bg-primary"></div>
+                  <span>P1: {scores.player1}/{pointCap}</span>
+                </div>
+                <span>•</span>
+                <div className="flex items-center gap-1">
+                  <div className="w-2 h-2 rounded-full bg-secondary"></div>
+                  <span>P2: {scores.player2}/{pointCap}</span>
+                </div>
+              </div>
+            </>
           )}
         </div>
       </div>
