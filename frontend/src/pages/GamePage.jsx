@@ -7,11 +7,13 @@ import GameRules from '../components/GameRules';
 import MapSelector from '../components/MapSelector';
 import ProfileScreen from '../components/ProfileScreen';
 import CustomizationScreen from '../components/CustomizationScreen';
+import LeaderboardScreen from '../components/LeaderboardScreen';
 import { Button } from '../components/ui/button';
-import { Play, RotateCcw, Info, User, Palette } from 'lucide-react';
+import { Play, RotateCcw, Info, User, Palette, Trophy } from 'lucide-react';
 import { toast } from 'sonner';
 import { updateGameStats, getUserData } from '../utils/gameProgress';
 import { updateChallengeProgress } from '../utils/dailyChallenges';
+import { updateLeaderboard } from '../utils/leaderboard';
 
 export default function GamePage() {
   const [gameState, setGameState] = useState('menu'); // menu, mapSelect, playing, paused
@@ -20,6 +22,7 @@ export default function GamePage() {
   const [showRules, setShowRules] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showCustomization, setShowCustomization] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [resetTrigger, setResetTrigger] = useState(0);
   const [selectedMap, setSelectedMap] = useState('classic');
   const [marbleCustomization, setMarbleCustomization] = useState(getUserData().currentCustomization);
