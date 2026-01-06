@@ -15,10 +15,25 @@ export const TIERS = {
 export const MAP_UNLOCK_REQUIREMENTS = {
   classic: { wins: 0, tier: 'BRONZE' },
   openField: { wins: 0, tier: 'BRONZE' },
-  symmetrical: { wins: 3, tier: 'BRONZE' },
+  corridor: { wins: 0, tier: 'BRONZE' },
+  symmetrical: { wins: 2, tier: 'BRONZE' },
+  splitpath: { wins: 4, tier: 'BRONZE' },
+  crossroads: { wins: 6, tier: 'SILVER' },
   fortress: { wins: 8, tier: 'SILVER' },
-  maze: { wins: 18, tier: 'GOLD' },
-  chaos: { wins: 35, tier: 'PLATINUM' }
+  diagonal: { wins: 10, tier: 'SILVER' },
+  diamond: { wins: 12, tier: 'SILVER' },
+  hourglass: { wins: 14, tier: 'SILVER' },
+  asteroid: { wins: 16, tier: 'GOLD' },
+  pyramid: { wins: 18, tier: 'GOLD' },
+  maze: { wins: 20, tier: 'GOLD' },
+  towers: { wins: 22, tier: 'GOLD' },
+  pinball: { wins: 25, tier: 'GOLD' },
+  ring: { wins: 28, tier: 'PLATINUM' },
+  zigzag: { wins: 32, tier: 'PLATINUM' },
+  chaos: { wins: 36, tier: 'PLATINUM' },
+  spinner: { wins: 40, tier: 'PLATINUM' },
+  vortex: { wins: 45, tier: 'DIAMOND' },
+  snakepit: { wins: 50, tier: 'DIAMOND' }
 };
 
 // Initial user data structure
