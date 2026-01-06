@@ -181,13 +181,22 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
       });
     });
 
-    // Run the engine and renderer
-    Engine.run(engine);
-    Render.run(render);
-
     // Store canvas in ref for event handlers
     const canvas = render.canvas;
     canvas.style.pointerEvents = 'none'; // Disable Matter.js mouse, we'll handle it ourselves
+
+    // Manual physics loop - ensures engine updates continuously
+    let animationFrameId;
+    const runner = () => {
+      Engine.update(engine, 1000 / 60); // 60 FPS
+      animationFrameId = requestAnimationFrame(runner);
+    };
+    runner();
+
+    // Start renderer
+    Render.run(render);
+    
+    console.log('Physics engine and renderer started');
 
     // Cleanup
     return () => {
