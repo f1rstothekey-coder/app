@@ -293,16 +293,20 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
 
   return (
     <div 
-      className="relative w-full"
-      onMouseDown={handleWrapperMouseDown}
-      onMouseMove={handleWrapperMouseMove}
-      onMouseUp={handleWrapperMouseUp}
-      onMouseLeave={handleWrapperMouseUp}
+      className="relative w-full touch-none select-none"
+      onMouseDown={handlePointerDown}
+      onMouseMove={handlePointerMove}
+      onMouseUp={handlePointerUp}
+      onMouseLeave={handlePointerUp}
+      onTouchStart={handlePointerDown}
+      onTouchMove={handlePointerMove}
+      onTouchEnd={handlePointerUp}
+      onTouchCancel={handlePointerUp}
     >
       <div
         ref={canvasRef}
-        className="w-full aspect-[4/3] bg-gradient-to-br from-arena-bg to-muted/30 rounded-3xl shadow-lg overflow-hidden border-4 border-arena-border relative cursor-crosshair"
-        style={{ minHeight: '400px', maxHeight: '600px' }}
+        className="w-full aspect-[4/3] bg-gradient-to-br from-arena-bg to-muted/30 rounded-3xl shadow-lg overflow-hidden border-4 border-arena-border relative"
+        style={{ minHeight: '400px', maxHeight: '600px', touchAction: 'none' }}
       >
         {/* Canvas will be inserted here by Matter.js */}
       </div>
