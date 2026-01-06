@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
 import { Play, RotateCcw, Pause } from 'lucide-react';
+import { toast } from 'sonner';
 
 const GameControls = ({ gameState, onStart, onReset, currentPlayer, setScores }) => {
   return (
