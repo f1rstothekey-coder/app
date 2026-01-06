@@ -149,17 +149,25 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
 
     // Collision detection for scoring
     Events.on(engine, 'collisionStart', (event) => {
+      console.log('Collision event detected!', event.pairs.length, 'pairs');
       const pairs = event.pairs;
       pairs.forEach((pair) => {
         const { bodyA, bodyB } = pair;
+        console.log('Collision between:', bodyA.id, 'and', bodyB.id);
         
         // Check if marbles collided
         if ((bodyA === player1Marble && bodyB === player2Marble) ||
             (bodyA === player2Marble && bodyB === player1Marble)) {
           
+          console.log('✓✓✓ MARBLE COLLISION DETECTED! ✓✓✓');
+          console.log('Game state:', gameState);
+          
           // Determine which player gets the point based on current player
           if (gameState === 'playing') {
+            console.log('Calling onHit()');
             onHit();
+          } else {
+            console.log('Game not in playing state, ignoring hit');
           }
         }
       });
