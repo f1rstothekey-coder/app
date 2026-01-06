@@ -49,6 +49,9 @@ frontend:
       - working: true
         agent: "testing"
         comment: "Drag-to-shoot mechanics working perfectly with aim line and turn switching."
+      - working: true
+        agent: "testing"
+        comment: "✅ PHYSICS TESTING VERIFIED: Tested marble physics across multiple maps (The Corridor, Split Path). Drag-to-shoot mechanics working correctly - marbles launch with proper force, bounce off obstacles correctly, no wall penetration observed. Physics engine (Matter.js) functioning properly with collision detection and realistic marble movement. Screenshots captured showing proper obstacle interaction."
 
   - task: "Collision Detection & Scoring"
     implemented: true
