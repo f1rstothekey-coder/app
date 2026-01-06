@@ -5,6 +5,7 @@ import { Button } from './ui/button';
 import { Check, ChevronRight, Lock, Trophy } from 'lucide-react';
 import { getMapList } from '../data/mapConfigs';
 import { getUserData, isMapUnlocked, MAP_UNLOCK_REQUIREMENTS } from '../utils/gameProgress';
+import MapPreview from './MapPreview';
 
 const MapSelector = ({ selectedMap, onSelectMap, onConfirm, pointCap, onPointCapChange }) => {
   const allMaps = getMapList();
