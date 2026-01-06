@@ -238,6 +238,7 @@ export default function GamePage() {
               onStart={startGame}
               onReset={resetGame}
               currentPlayer={currentPlayer}
+              setScores={setScores}
             />
           </motion.div>
         </div>
