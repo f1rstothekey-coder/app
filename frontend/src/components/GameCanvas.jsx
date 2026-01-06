@@ -48,12 +48,14 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
     });
     renderRef.current = render;
 
-    // Arena walls
-    const wallThickness = 20;
+    // Arena walls - make them thicker and stronger
+    const wallThickness = 40; // Increased from 20
     const walls = [
       // Top wall
       Bodies.rectangle(width / 2, wallThickness / 2, width, wallThickness, {
         isStatic: true,
+        friction: 0,
+        restitution: 0.8,
         render: {
           fillStyle: 'hsl(210 15% 85%)'
         }
@@ -61,6 +63,8 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
       // Bottom wall
       Bodies.rectangle(width / 2, height - wallThickness / 2, width, wallThickness, {
         isStatic: true,
+        friction: 0,
+        restitution: 0.8,
         render: {
           fillStyle: 'hsl(210 15% 85%)'
         }
@@ -68,6 +72,8 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
       // Left wall
       Bodies.rectangle(wallThickness / 2, height / 2, wallThickness, height, {
         isStatic: true,
+        friction: 0,
+        restitution: 0.8,
         render: {
           fillStyle: 'hsl(210 15% 85%)'
         }
@@ -75,6 +81,8 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
       // Right wall
       Bodies.rectangle(width - wallThickness / 2, height / 2, wallThickness, height, {
         isStatic: true,
+        friction: 0,
+        restitution: 0.8,
         render: {
           fillStyle: 'hsl(210 15% 85%)'
         }
