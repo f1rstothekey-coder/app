@@ -8,8 +8,10 @@ import MapSelector from '../components/MapSelector';
 import ProfileScreen from '../components/ProfileScreen';
 import CustomizationScreen from '../components/CustomizationScreen';
 import LeaderboardScreen from '../components/LeaderboardScreen';
+import PlayerNameModal from '../components/PlayerNameModal';
 import { Button } from '../components/ui/button';
-import { Play, RotateCcw, Info, User, Palette, Trophy } from 'lucide-react';
+import { Badge } from '../components/ui/badge';
+import { Play, RotateCcw, Info, User, Palette, Trophy, Edit2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { updateGameStats, getUserData } from '../utils/gameProgress';
 import { updateChallengeProgress } from '../utils/dailyChallenges';
@@ -23,10 +25,12 @@ export default function GamePage() {
   const [showProfile, setShowProfile] = useState(false);
   const [showCustomization, setShowCustomization] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [showPlayerName, setShowPlayerName] = useState(false);
   const [resetTrigger, setResetTrigger] = useState(0);
   const [selectedMap, setSelectedMap] = useState('classic');
   const [marbleCustomization, setMarbleCustomization] = useState(getUserData().currentCustomization);
   const [pointCap, setPointCap] = useState(10); // Points needed to win
+  const [playerName, setPlayerName] = useState(getUserData().playerName || '');
 
   const startGame = () => {
     setGameState('playing');
