@@ -201,6 +201,32 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
     let animationFrameId;
     const runner = () => {
       Engine.update(engine, 1000 / 60); // 60 FPS
+      
+      // Bounds checking - reset marbles if they escape
+      if (player1Marble && player2Marble) {
+        const margin = 50;
+        
+        // Check Player 1 marble
+        if (player1Marble.position.x < -margin || 
+            player1Marble.position.x > width + margin ||
+            player1Marble.position.y < -margin || 
+            player1Marble.position.y > height + margin) {
+          console.log('Player 1 marble escaped! Resetting position...');
+          Body.setPosition(player1Marble, { x: width * 0.2, y: height * 0.5 });
+          Body.setVelocity(player1Marble, { x: 0, y: 0 });
+        }
+        
+        // Check Player 2 marble
+        if (player2Marble.position.x < -margin || 
+            player2Marble.position.x > width + margin ||
+            player2Marble.position.y < -margin || 
+            player2Marble.position.y > height + margin) {
+          console.log('Player 2 marble escaped! Resetting position...');
+          Body.setPosition(player2Marble, { x: width * 0.8, y: height * 0.5 });
+          Body.setVelocity(player2Marble, { x: 0, y: 0 });
+        }
+      }
+      
       animationFrameId = requestAnimationFrame(runner);
     };
     runner();
