@@ -173,87 +173,9 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
     Engine.run(engine);
     Render.run(render);
 
-    // Handle mouse dragging for aiming
-    const handleMouseDown = (e) => {
-      if (gameState !== 'playing') return;
-
-      const rect = canvasRef.current.getBoundingClientRect();
-      const mouseX = e.clientX - rect.left;
-      const mouseY = e.clientY - rect.top;
-
-      const activeMarble = currentPlayer === 1 ? player1Marble : player2Marble;
-      const distance = Math.sqrt(
-        Math.pow(mouseX - activeMarble.position.x, 2) +
-        Math.pow(mouseY - activeMarble.position.y, 2)
-      );
-
-      if (distance < marbleRadius + 10) {
-        isDraggingRef.current = true;
-        dragStartRef.current = { 
-          x: activeMarble.position.x, 
-          y: activeMarble.position.y 
-        };
-        dragCurrentRef.current = { x: mouseX, y: mouseY };
-        setIsDragging(true);
-        setDragStart({ x: activeMarble.position.x, y: activeMarble.position.y });
-        setAimVector({ 
-          x: mouseX - activeMarble.position.x, 
-          y: mouseY - activeMarble.position.y 
-        });
-      }
-    };
-
-    const handleMouseMove = (e) => {
-      if (!isDraggingRef.current) return;
-
-      const rect = canvasRef.current.getBoundingClientRect();
-      const mouseX = e.clientX - rect.left;
-      const mouseY = e.clientY - rect.top;
-
-      dragCurrentRef.current = { x: mouseX, y: mouseY };
-
-      const dx = mouseX - dragStartRef.current.x;
-      const dy = mouseY - dragStartRef.current.y;
-
-      setAimVector({ x: dx, y: dy });
-    };
-
-    const handleMouseUp = (e) => {
-      if (!isDraggingRef.current) return;
-
-      const rect = canvasRef.current.getBoundingClientRect();
-      const mouseX = e.clientX - rect.left;
-      const mouseY = e.clientY - rect.top;
-
-      const dx = mouseX - dragStartRef.current.x;
-      const dy = mouseY - dragStartRef.current.y;
-
-      // Apply force to the marble
-      const forceMagnitude = 0.002;
-      const activeMarble = currentPlayer === 1 ? player1Marble : player2Marble;
-      
-      Body.applyForce(activeMarble, activeMarble.position, {
-        x: dx * forceMagnitude,
-        y: dy * forceMagnitude
-      });
-
-      isDraggingRef.current = false;
-      setIsDragging(false);
-      setAimVector({ x: 0, y: 0 });
-      setDragStart(null);
-
-      // Switch turn after a delay
-      setTimeout(() => {
-        if (gameState === 'playing') {
-          onTurnEnd();
-        }
-      }, 2000);
-    };
-
+    // Store canvas in ref for event handlers
     const canvas = render.canvas;
-    canvas.addEventListener('mousedown', handleMouseDown);
-    canvas.addEventListener('mousemove', handleMouseMove);
-    canvas.addEventListener('mouseup', handleMouseUp);
+    canvas.style.pointerEvents = 'none'; // Disable Matter.js mouse, we'll handle it ourselves
 
     // Cleanup
     return () => {
