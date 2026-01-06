@@ -427,7 +427,7 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
         <div className="absolute top-4 left-1/2 -translate-x-1/2 px-6 py-2 rounded-full bg-card/90 backdrop-blur-sm shadow-md border border-border">
           <p className="text-sm font-medium">
             <span className={currentPlayer === 1 ? 'text-primary' : 'text-secondary'}>
-              Player {currentPlayer}'s Turn
+              Player {currentPlayer}&apos;s Turn
             </span>
           </p>
         </div>
