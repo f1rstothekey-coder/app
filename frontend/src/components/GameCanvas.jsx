@@ -171,9 +171,13 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
           if (gameState === 'playing' && lastShotPlayerRef.current) {
             console.log(`Giving point to Player ${lastShotPlayerRef.current} who made the shot`);
             
-            // Call onHit but make sure we're giving it to the right player
-            // We need to pass which player scored
-            onHit();
+            // Call onHit with the player who should score
+            if (typeof onHit === 'function') {
+              onHit(lastShotPlayerRef.current);
+            }
+            
+            // Clear the shot tracker to prevent duplicate scoring
+            lastShotPlayerRef.current = null;
           } else {
             console.log('Game not in playing state or no shot tracked, ignoring hit');
           }
