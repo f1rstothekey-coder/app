@@ -5,7 +5,7 @@ import { Button } from './ui/button';
 import { Play, RotateCcw, Pause } from 'lucide-react';
 import { toast } from 'sonner';
 
-const GameControls = ({ gameState, onStart, onReset, currentPlayer, setScores }) => {
+const GameControls = ({ gameState, onStart, onReset, currentPlayer }) => {
   return (
     <Card className="p-6 space-y-6 rounded-2xl shadow-lg">
       <div className="pb-4 border-b border-border">
@@ -22,48 +22,14 @@ const GameControls = ({ gameState, onStart, onReset, currentPlayer, setScores })
             Start Game
           </Button>
         ) : (
-          <>
-            <Button
-              onClick={onReset}
-              variant="outline"
-              className="w-full rounded-xl h-12"
-            >
-              <RotateCcw className="mr-2 h-4 w-4" />
-              Reset Game
-            </Button>
-            
-            {/* Test scoring buttons - for debugging */}
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              <Button
-                onClick={() => {
-                  setScores(prev => ({
-                    ...prev,
-                    player1: prev.player1 + 1
-                  }));
-                  toast.success(`Test: Player 1 scored!`);
-                }}
-                variant="secondary"
-                size="sm"
-                className="text-xs"
-              >
-                +1 P1 (Test)
-              </Button>
-              <Button
-                onClick={() => {
-                  setScores(prev => ({
-                    ...prev,
-                    player2: prev.player2 + 1
-                  }));
-                  toast.success(`Test: Player 2 scored!`);
-                }}
-                variant="secondary"
-                size="sm"
-                className="text-xs"
-              >
-                +1 P2 (Test)
-              </Button>
-            </div>
-          </>
+          <Button
+            onClick={onReset}
+            variant="outline"
+            className="w-full rounded-xl h-12"
+          >
+            <RotateCcw className="mr-2 h-4 w-4" />
+            Reset Game
+          </Button>
         )}
       </div>
 
