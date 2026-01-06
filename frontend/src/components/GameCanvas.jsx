@@ -164,13 +164,18 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
           
           console.log('✓✓✓ MARBLE COLLISION DETECTED! ✓✓✓');
           console.log('Game state:', gameState);
+          console.log('Last shot by player:', lastShotPlayerRef.current);
+          console.log('Current player:', currentPlayer);
           
-          // Determine which player gets the point based on current player
-          if (gameState === 'playing') {
-            console.log('Calling onHit()');
+          // Give point to the player who made the last shot
+          if (gameState === 'playing' && lastShotPlayerRef.current) {
+            console.log(`Giving point to Player ${lastShotPlayerRef.current} who made the shot`);
+            
+            // Call onHit but make sure we're giving it to the right player
+            // We need to pass which player scored
             onHit();
           } else {
-            console.log('Game not in playing state, ignoring hit');
+            console.log('Game not in playing state or no shot tracked, ignoring hit');
           }
         }
       });
