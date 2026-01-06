@@ -214,6 +214,7 @@ export default function GamePage() {
               scores={scores}
               currentPlayer={currentPlayer}
               gameState={gameState}
+              pointCap={pointCap}
             />
           </motion.div>
 
