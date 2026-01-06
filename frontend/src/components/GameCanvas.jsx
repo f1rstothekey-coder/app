@@ -22,9 +22,12 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
 
     // Create engine
     const engine = Engine.create({
-      gravity: { x: 0, y: 0 } // No gravity for top-down view
+      gravity: { x: 0, y: 0 }, // No gravity for top-down view
+      enableSleeping: false // Disable sleeping
     });
     engineRef.current = engine;
+
+    console.log('Engine created:', engine);
 
     // Canvas dimensions
     const width = canvasRef.current.clientWidth;
