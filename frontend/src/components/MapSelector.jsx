@@ -7,9 +7,24 @@ import { getMapList } from '../data/mapConfigs';
 import { getUserData, isMapUnlocked, MAP_UNLOCK_REQUIREMENTS } from '../utils/gameProgress';
 
 const MapSelector = ({ selectedMap, onSelectMap, onConfirm, pointCap, onPointCapChange }) => {
-  const maps = getMapList();
+  const allMaps = getMapList();
   const userData = getUserData();
   const userWins = userData.stats.gamesWon;
+  
+  // Sort maps: unlocked first, then by unlock requirement
+  const maps = [...allMaps].sort((a, b) => {
+    const aUnlocked = isMapUnlocked(a.id, userWins);
+    const bUnlocked = isMapUnlocked(b.id, userWins);
+    
+    // Unlocked maps first
+    if (aUnlocked && !bUnlocked) return -1;
+    if (!aUnlocked && bUnlocked) return 1;
+    
+    // Within same unlock status, sort by requirement
+    const aReq = MAP_UNLOCK_REQUIREMENTS[a.id]?.wins || 0;
+    const bReq = MAP_UNLOCK_REQUIREMENTS[b.id]?.wins || 0;
+    return aReq - bReq;
+  });
 
   const pointCapOptions = [
     { value: 3, label: 'Quick (3 pts)', duration: '~2 min' },
