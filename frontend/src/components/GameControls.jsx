@@ -4,7 +4,7 @@ import { Card } from './ui/card';
 import { Button } from './ui/button';
 import { Play, RotateCcw, Pause } from 'lucide-react';
 
-const GameControls = ({ gameState, onStart, onReset, currentPlayer }) => {
+const GameControls = ({ gameState, onStart, onReset, currentPlayer, setScores }) => {
   return (
     <Card className="p-6 space-y-6 rounded-2xl shadow-lg">
       <div className="pb-4 border-b border-border">
