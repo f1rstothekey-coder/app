@@ -413,10 +413,12 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
       World.clear(engine.world);
       Engine.clear(engine);
       render.canvas.remove();
+      // Clear trail history
+      trailHistoryRef.current = { player1: [], player2: [] };
       console.log('Physics engine cleaned up');
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resetTrigger]); // Only recreate engine on explicit reset, not on turn changes
+  }, [resetTrigger, renderTrails]); // Only recreate engine on explicit reset, not on turn changes
 
   // Handle game state changes without recreating the engine
   useEffect(() => {
