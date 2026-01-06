@@ -328,6 +328,10 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, 
 
     console.log('Release force vector:', { x: dx, y: dy });
 
+    // Track who made this shot BEFORE switching turns
+    lastShotPlayerRef.current = currentPlayer;
+    console.log(`Player ${currentPlayer} is making the shot`);
+
     // Apply force to the marble
     const forceMagnitude = 0.003; // Increased from 0.002
     const activeMarble = currentPlayer === 1 ? player1MarbleRef.current : player2MarbleRef.current;
