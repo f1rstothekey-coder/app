@@ -196,8 +196,8 @@ const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger }
       Engine.clear(engine);
       render.canvas.remove();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetTrigger]); // Only recreate engine on explicit reset, not on turn changes
-  // eslint-disable-next-line react-hooks/exhaustive-deps
 
   // Handle game state changes without recreating the engine
   useEffect(() => {
