@@ -700,7 +700,7 @@ export const MAPS = {
         x: width * 0.5,
         y: height * 0.5,
         width: 15,
-        height: 200,
+        height: height * 0.7, // 70% of canvas height - covers most of the arena
         options: { chamfer: { radius: 5 } }
       },
       {
