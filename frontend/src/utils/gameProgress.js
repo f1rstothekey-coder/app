@@ -1,6 +1,49 @@
 // Game Progress & User Data Management
 const STORAGE_KEY = 'arenaMarbles_userProgress';
 
+// Check if running in Capacitor
+const isCapacitor = () => {
+  return typeof window !== 'undefined' && window.Capacitor !== undefined;
+};
+
+// Storage helper - uses Capacitor Preferences on mobile, localStorage on web
+const storage = {
+  async get(key) {
+    if (isCapacitor()) {
+      try {
+        const { Preferences } = await import('@capacitor/preferences');
+        const { value } = await Preferences.get({ key });
+        return value;
+      } catch (e) {
+        console.log('Capacitor Preferences not available, using localStorage');
+      }
+    }
+    return localStorage.getItem(key);
+  },
+  
+  async set(key, value) {
+    if (isCapacitor()) {
+      try {
+        const { Preferences } = await import('@capacitor/preferences');
+        await Preferences.set({ key, value });
+        return;
+      } catch (e) {
+        console.log('Capacitor Preferences not available, using localStorage');
+      }
+    }
+    localStorage.setItem(key, value);
+  },
+  
+  // Sync version for backwards compatibility
+  getSync(key) {
+    return localStorage.getItem(key);
+  },
+  
+  setSync(key, value) {
+    localStorage.setItem(key, value);
+  }
+};
+
 // Tier system configuration
 export const TIERS = {
   BRONZE: { name: 'Bronze', minWins: 0, color: 'hsl(30 50% 50%)' },
