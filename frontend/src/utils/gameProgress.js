@@ -161,10 +161,14 @@ export const getUserData = () => {
   }
 };
 
-// Save user data to localStorage
+// Save user data to localStorage (and backup)
 export const saveUserData = (data) => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    const jsonData = JSON.stringify(data);
+    localStorage.setItem(STORAGE_KEY, jsonData);
+    // Also save to sessionStorage as backup
+    sessionStorage.setItem(STORAGE_KEY, jsonData);
+    console.log('[saveUserData] Saved playerName:', data.playerName);
   } catch (error) {
     console.error('Error saving user data:', error);
   }
