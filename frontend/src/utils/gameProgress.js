@@ -78,13 +78,17 @@ const getInitialUserData = () => ({
 export const getUserData = () => {
   try {
     const data = localStorage.getItem(STORAGE_KEY);
+    console.log('[getUserData] Raw localStorage data:', data ? 'exists' : 'null');
+    
     if (!data) {
+      console.log('[getUserData] No data found, creating initial data');
       const initialData = getInitialUserData();
       saveUserData(initialData);
       return initialData;
     }
     
     const parsed = JSON.parse(data);
+    console.log('[getUserData] Parsed playerName:', parsed.playerName);
     
     // Merge with initial data to ensure all fields exist
     const initialData = getInitialUserData();
@@ -106,6 +110,7 @@ export const getUserData = () => {
       }
     };
     
+    console.log('[getUserData] Merged playerName:', merged.playerName);
     return merged;
   } catch (error) {
     console.error('Error loading user data:', error);
