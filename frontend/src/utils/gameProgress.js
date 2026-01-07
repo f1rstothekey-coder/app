@@ -120,7 +120,18 @@ const getInitialUserData = () => ({
 // Get user data from localStorage
 export const getUserData = () => {
   try {
-    const data = localStorage.getItem(STORAGE_KEY);
+    // Try localStorage first, then sessionStorage as backup
+    let data = localStorage.getItem(STORAGE_KEY);
+    
+    if (!data) {
+      // Try sessionStorage backup
+      data = sessionStorage.getItem(STORAGE_KEY);
+      if (data) {
+        console.log('[getUserData] Restored from sessionStorage backup');
+        localStorage.setItem(STORAGE_KEY, data); // Restore to localStorage
+      }
+    }
+    
     console.log('[getUserData] Raw localStorage data:', data ? 'exists' : 'null');
     
     if (!data) {
