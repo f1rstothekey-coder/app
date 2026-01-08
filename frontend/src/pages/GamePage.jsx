@@ -451,6 +451,7 @@ export default function GamePage() {
               marbleCustomization={marbleCustomization}
               isAIGame={isAIGame}
               aiDifficulty={aiDifficulty}
+              aiThinking={aiThinking}
               pendingAIShot={pendingAIShot}
               onAIShotExecuted={() => setPendingAIShot(null)}
             />
