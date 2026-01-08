@@ -11,6 +11,18 @@
 user_problem_statement: "Arena Marbles - A 2D physics-based marbles game for 2 players. Features include 21 maps with unlock progression, marble customization with visual trail effects, leaderboards, and drag-to-shoot mechanics using Matter.js physics engine."
 
 frontend:
+  - task: "Play vs AI Feature"
+    implemented: true
+    working: needs_testing
+    file: "/app/frontend/src/pages/GamePage.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: needs_testing
+        agent: "main"
+        comment: "Implemented AI opponent feature with 4 difficulty levels (Easy 30%, Medium 60%, Hard 85%, Expert 95%). AI logic calculates shots with varying accuracy and power variance. UI shows AI thinking indicator and toast messages. Screenshots verified: AI takes turns, shows thinking state, launches shots, and turn switching works correctly."
+
   - task: "21 Map Selection Screen"
     implemented: true
     working: true
