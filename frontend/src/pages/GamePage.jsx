@@ -734,6 +734,17 @@ export default function GamePage() {
             />
           )}
         </AnimatePresence>
+
+        {/* Pass and Play Screen (Hot Seat Mode) */}
+        <AnimatePresence>
+          {showPassAndPlay && gameState === 'playing' && (
+            <PassAndPlayScreen
+              currentPlayer={currentPlayer}
+              onReady={handlePassAndPlayReady}
+              marbleCustomization={marbleCustomization}
+            />
+          )}
+        </AnimatePresence>
       </main>
 
       {/* Footer */}
