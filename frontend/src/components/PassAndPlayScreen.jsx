@@ -59,7 +59,7 @@ const PassAndPlayScreen = ({ currentPlayer, onReady, marbleCustomization }) => {
             P{currentPlayer}
           </div>
           <div className="text-xl font-semibold text-foreground">
-            Player {currentPlayer}'s Turn
+            Player {currentPlayer}&apos;s Turn
           </div>
         </motion.div>
 
@@ -77,7 +77,7 @@ const PassAndPlayScreen = ({ currentPlayer, onReady, marbleCustomization }) => {
               color: 'white'
             }}
           >
-            I'm Ready
+            I&apos;m Ready
             <ArrowRight className="ml-2 h-5 w-5" />
           </Button>
         </motion.div>
@@ -89,7 +89,7 @@ const PassAndPlayScreen = ({ currentPlayer, onReady, marbleCustomization }) => {
           transition={{ delay: 0.7 }}
           className="text-sm text-muted-foreground"
         >
-          Tap "I'm Ready" when you have the device
+          Tap the button when you have the device
         </motion.p>
       </motion.div>
     </motion.div>
