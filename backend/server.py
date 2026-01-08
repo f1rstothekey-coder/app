@@ -441,17 +441,97 @@ async def matchmaking_status():
 
 @api_router.get("/leaderboard")
 async def get_leaderboard():
-    """Get global leaderboard"""
-    # Aggregate wins from completed games
-    pipeline = [
-        {"$match": {"status": "finished"}},
-        {"$group": {
-            "_id": None,
-            "games": {"$push": "$$ROOT"}
-        }}
-    ]
-    # For now, return empty leaderboard - would need player stats collection
-    return {"leaderboard": []}
+    """Get global leaderboard from player data"""
+    try:
+        # Get all players with names, sorted by wins
+        players = await db.players.find(
+            {"playerName": {"$ne": ""}},
+            {"_id": 0, "playerName": 1, "stats.gamesWon": 1, "stats.gamesPlayed": 1}
+        ).sort("stats.gamesWon", -1).limit(100).to_list(100)
+        
+        leaderboard = []
+        for i, player in enumerate(players):
+            leaderboard.append({
+                "rank": i + 1,
+                "name": player.get("playerName", "Unknown"),
+                "wins": player.get("stats", {}).get("gamesWon", 0),
+                "gamesPlayed": player.get("stats", {}).get("gamesPlayed", 0)
+            })
+        
+        return {"success": True, "leaderboard": leaderboard}
+    except Exception as e:
+        logger.error(f"Error fetching leaderboard: {e}")
+        return {"success": False, "leaderboard": [], "error": str(e)}
+
+# ============================================================================
+# PLAYER DATA PERSISTENCE ENDPOINTS
+# ============================================================================
+
+@api_router.post("/player/save")
+async def save_player_data(request: SavePlayerDataRequest):
+    """Save or update player data to MongoDB"""
+    try:
+        player_id = request.playerId
+        data = request.data
+        
+        # Ensure playerId is set in the data
+        data["playerId"] = player_id
+        data["lastPlayed"] = datetime.now(timezone.utc).isoformat()
+        
+        # Upsert - update if exists, insert if not
+        result = await db.players.update_one(
+            {"playerId": player_id},
+            {"$set": data},
+            upsert=True
+        )
+        
+        logger.info(f"Saved player data for {player_id}, playerName: {data.get('playerName', '')}")
+        
+        return {
+            "success": True,
+            "playerId": player_id,
+            "modified": result.modified_count > 0,
+            "upserted": result.upserted_id is not None
+        }
+    except Exception as e:
+        logger.error(f"Error saving player data: {e}")
+        return {"success": False, "error": str(e)}
+
+@api_router.get("/player/{player_id}")
+async def get_player_data(player_id: str):
+    """Load player data from MongoDB"""
+    try:
+        player = await db.players.find_one(
+            {"playerId": player_id},
+            {"_id": 0}
+        )
+        
+        if player:
+            logger.info(f"Loaded player data for {player_id}, playerName: {player.get('playerName', '')}")
+            return {"success": True, "data": player}
+        else:
+            logger.info(f"No player data found for {player_id}")
+            return {"success": False, "data": None, "error": "Player not found"}
+    except Exception as e:
+        logger.error(f"Error loading player data: {e}")
+        return {"success": False, "data": None, "error": str(e)}
+
+@api_router.get("/player/by-name/{player_name}")
+async def get_player_by_name(player_name: str):
+    """Find player by name (for login/recovery)"""
+    try:
+        player = await db.players.find_one(
+            {"playerName": {"$regex": f"^{player_name}$", "$options": "i"}},
+            {"_id": 0}
+        )
+        
+        if player:
+            return {"success": True, "data": player}
+        else:
+            return {"success": False, "data": None, "error": "Player not found"}
+    except Exception as e:
+        logger.error(f"Error finding player by name: {e}")
+        return {"success": False, "data": None, "error": str(e)}
 
 # ============================================================================
 # WEBSOCKET ENDPOINT
