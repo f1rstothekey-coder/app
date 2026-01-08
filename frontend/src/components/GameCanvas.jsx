@@ -14,6 +14,7 @@ const GameCanvas = ({
   marbleCustomization,
   isAIGame = false,
   aiDifficulty = 'medium',
+  aiThinking = false,
   pendingAIShot = null,
   onAIShotExecuted = () => {}
 }) => {
