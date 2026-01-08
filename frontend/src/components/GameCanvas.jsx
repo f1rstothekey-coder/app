@@ -2,8 +2,21 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Matter from 'matter-js';
 import { toast } from 'sonner';
 import { getMapById } from '../data/mapConfigs';
+import { calculateAIShot, AI_LEVELS } from '../utils/aiOpponent';
 
-const GameCanvas = ({ gameState, currentPlayer, onHit, onTurnEnd, resetTrigger, selectedMap = 'classic', marbleCustomization }) => {
+const GameCanvas = ({ 
+  gameState, 
+  currentPlayer, 
+  onHit, 
+  onTurnEnd, 
+  resetTrigger, 
+  selectedMap = 'classic', 
+  marbleCustomization,
+  isAIGame = false,
+  aiDifficulty = 'medium',
+  pendingAIShot = null,
+  onAIShotExecuted = () => {}
+}) => {
   const canvasRef = useRef(null);
   const trailCanvasRef = useRef(null);
   const engineRef = useRef(null);
