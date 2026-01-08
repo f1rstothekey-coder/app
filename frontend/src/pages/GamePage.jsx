@@ -11,6 +11,7 @@ import LeaderboardScreen from '../components/LeaderboardScreen';
 import PlayerNameModal from '../components/PlayerNameModal';
 import OnlineLobby from '../components/OnlineLobby';
 import GameModeSelector from '../components/GameModeSelector';
+import PassAndPlayScreen from '../components/PassAndPlayScreen';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Play, RotateCcw, Info, User, Palette, Trophy, Edit2, Globe, Users, Bot } from 'lucide-react';
