@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import GameCanvas from '../components/GameCanvas';
 import Scoreboard from '../components/Scoreboard';
@@ -10,17 +10,19 @@ import CustomizationScreen from '../components/CustomizationScreen';
 import LeaderboardScreen from '../components/LeaderboardScreen';
 import PlayerNameModal from '../components/PlayerNameModal';
 import OnlineLobby from '../components/OnlineLobby';
+import GameModeSelector from '../components/GameModeSelector';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { Play, RotateCcw, Info, User, Palette, Trophy, Edit2, Globe, Users } from 'lucide-react';
+import { Play, RotateCcw, Info, User, Palette, Trophy, Edit2, Globe, Users, Bot } from 'lucide-react';
 import { toast } from 'sonner';
 import { updateGameStats, getUserData } from '../utils/gameProgress';
 import { updateChallengeProgress } from '../utils/dailyChallenges';
 import { updateLeaderboard } from '../utils/leaderboard';
+import { AI_LEVELS, calculateAIShot, getAIThinkingMessage, getAITauntMessage } from '../utils/aiOpponent';
 import gameSocket from '../services/gameSocket';
 
 export default function GamePage() {
-  const [gameState, setGameState] = useState('menu'); // menu, mapSelect, playing, paused, online
+  const [gameState, setGameState] = useState('menu'); // menu, modeSelect, mapSelect, playing, paused, online
   const [scores, setScores] = useState({ player1: 0, player2: 0 });
   const [currentPlayer, setCurrentPlayer] = useState(1);
   const [showRules, setShowRules] = useState(false);
@@ -39,13 +41,41 @@ export default function GamePage() {
   const [onlineRoom, setOnlineRoom] = useState(null);
   const [playerRole, setPlayerRole] = useState(null); // 'host' or 'guest'
   const [opponentName, setOpponentName] = useState('');
+  
+  // AI mode state
+  const [isAIGame, setIsAIGame] = useState(false);
+  const [aiDifficulty, setAIDifficulty] = useState('medium');
+  const [aiThinking, setAIThinking] = useState(false);
+  const [pendingAIShot, setPendingAIShot] = useState(null);
 
   const startGame = () => {
     setGameState('playing');
     setScores({ player1: 0, player2: 0 });
     setCurrentPlayer(1);
     setResetTrigger(prev => prev + 1);
-    toast.success('Game Started! Player 1 begins');
+    if (isAIGame) {
+      const level = AI_LEVELS[aiDifficulty.toUpperCase()];
+      toast.success(`Game Started vs ${level.icon} ${level.name} AI! You begin`);
+    } else {
+      toast.success('Game Started! Player 1 begins');
+    }
+  };
+
+  const showModeSelection = () => {
+    setIsOnlineGame(false);
+    setIsAIGame(false);
+    setGameState('modeSelect');
+  };
+
+  const handleModeSelect = (mode) => {
+    if (mode.type === 'local') {
+      setIsAIGame(false);
+      setGameState('mapSelect');
+    } else if (mode.type === 'ai') {
+      setIsAIGame(true);
+      setAIDifficulty(mode.difficulty);
+      setGameState('mapSelect');
+    }
   };
 
   const showMapSelection = () => {
