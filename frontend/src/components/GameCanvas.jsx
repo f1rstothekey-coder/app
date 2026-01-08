@@ -613,11 +613,14 @@ const GameCanvas = ({
 
   // AI Shot Execution Effect
   useEffect(() => {
+    // Early exit if no pending shot or not ready
     if (!pendingAIShot || !pendingAIShot.ready || !isAIGame) {
       return;
     }
 
+    // Critical: Only execute if it's actually AI's turn
     if (gameState !== 'playing' || currentPlayer !== 2) {
+      console.log('AI shot blocked - not AI turn. currentPlayer:', currentPlayer);
       return;
     }
 
@@ -629,6 +632,9 @@ const GameCanvas = ({
       console.log('AI shot cannot execute - missing refs');
       return;
     }
+
+    // Clear pending shot FIRST to prevent re-execution
+    onAIShotExecuted();
 
     const { Body } = Matter;
     const canvasSize = { 
@@ -659,10 +665,7 @@ const GameCanvas = ({
     const level = AI_LEVELS[pendingAIShot.difficulty.toUpperCase()];
     toast.info(`${level.icon} AI launched!`, { duration: 1000 });
 
-    // Notify that AI shot was executed
-    onAIShotExecuted();
-
-    // Switch turn after a delay
+    // Switch turn after a delay to let marble physics play out
     setTimeout(() => {
       if (gameState === 'playing') {
         console.log('AI turn complete - switching to player');
@@ -670,7 +673,8 @@ const GameCanvas = ({
       }
     }, 2000);
 
-  }, [pendingAIShot, isAIGame, gameState, currentPlayer, onAIShotExecuted, onTurnEnd]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingAIShot]); // Only depend on pendingAIShot to prevent re-triggers
 
   return (
     <div 
