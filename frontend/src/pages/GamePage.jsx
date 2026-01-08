@@ -310,16 +310,14 @@ export default function GamePage() {
 
   // AI Turn Handler - triggered when it's the AI's turn (Player 2 in AI mode)
   useEffect(() => {
-    if (!isAIGame || gameState !== 'playing' || currentPlayer !== 2) {
-      // Reset AI state when conditions are not met
-      if (aiThinking) {
-        setAIThinking(false);
-      }
-      return;
+    // Clear any existing timer
+    if (aiTurnTimerRef.current) {
+      clearTimeout(aiTurnTimerRef.current);
+      aiTurnTimerRef.current = null;
     }
 
-    // Only start AI turn if we're not already thinking and no pending shot
-    if (aiThinking || pendingAIShot) {
+    // Only proceed if all conditions are met
+    if (!isAIGame || gameState !== 'playing' || currentPlayer !== 2 || pendingAIShot) {
       return;
     }
 
@@ -328,21 +326,21 @@ export default function GamePage() {
     const level = AI_LEVELS[aiDifficulty.toUpperCase()];
     const thinkingMessage = getAIThinkingMessage(aiDifficulty);
     
-    // Use requestAnimationFrame to batch state updates
-    requestAnimationFrame(() => {
-      setAIThinking(true);
-      toast.info(`${level.icon} ${thinkingMessage}`, { duration: level.reactionDelay });
-    });
+    toast.info(`${level.icon} ${thinkingMessage}`, { duration: level.reactionDelay });
 
     // Delay before AI takes shot (simulates thinking)
-    const thinkingTimer = setTimeout(() => {
-      setAIThinking(false);
+    aiTurnTimerRef.current = setTimeout(() => {
       // Signal to GameCanvas that AI should shoot now
       setPendingAIShot({ ready: true, difficulty: aiDifficulty });
     }, level.reactionDelay);
 
-    return () => clearTimeout(thinkingTimer);
-  }, [isAIGame, gameState, currentPlayer, aiDifficulty, aiThinking, pendingAIShot]);
+    return () => {
+      if (aiTurnTimerRef.current) {
+        clearTimeout(aiTurnTimerRef.current);
+        aiTurnTimerRef.current = null;
+      }
+    };
+  }, [isAIGame, gameState, currentPlayer, aiDifficulty, pendingAIShot]);
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-muted/20 to-accent/30">
