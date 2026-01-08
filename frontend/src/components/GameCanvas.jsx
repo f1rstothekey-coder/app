@@ -747,7 +747,7 @@ const GameCanvas = ({
           <div className="absolute top-4 left-1/2 -translate-x-1/2 px-6 py-2 rounded-full bg-card/90 backdrop-blur-sm shadow-md border border-border">
             <p className="text-sm font-medium">
               <span className={currentPlayer === 1 ? 'text-primary' : 'text-secondary'}>
-                Player {currentPlayer}&apos;s Turn
+                {isAIGame && currentPlayer === 2 ? '🤖 AI\'s Turn' : `Player ${currentPlayer}'s Turn`}
               </span>
             </p>
           </div>
@@ -761,8 +761,15 @@ const GameCanvas = ({
         </>
       )}
       
-      {/* Tap Instruction - only show when not dragging */}
-      {gameState === 'playing' && !isDragging && (
+      {/* AI Thinking Indicator */}
+      {isAIGame && currentPlayer === 2 && gameState === 'playing' && pendingAIShot === null && (
+        <div className="absolute top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-purple-500/90 backdrop-blur-sm shadow-md border border-purple-300/30 animate-pulse">
+          <p className="text-xs font-medium text-white">🤖 AI is thinking...</p>
+        </div>
+      )}
+      
+      {/* Tap Instruction - only show when not dragging and it's player's turn */}
+      {gameState === 'playing' && !isDragging && !(isAIGame && currentPlayer === 2) && (
         <div className="absolute top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-accent/80 backdrop-blur-sm shadow-md border border-accent-foreground/20 animate-pulse">
           <p className="text-xs font-medium text-accent-foreground">
             👆 Tap your {currentPlayer === 1 ? 'green' : 'blue'} marble to begin
