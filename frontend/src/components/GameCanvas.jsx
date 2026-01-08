@@ -763,7 +763,7 @@ const GameCanvas = ({
       )}
       
       {/* AI Thinking Indicator */}
-      {isAIGame && currentPlayer === 2 && gameState === 'playing' && pendingAIShot === null && (
+      {isAIGame && currentPlayer === 2 && gameState === 'playing' && aiThinking && (
         <div className="absolute top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-purple-500/90 backdrop-blur-sm shadow-md border border-purple-300/30 animate-pulse">
           <p className="text-xs font-medium text-white">🤖 AI is thinking...</p>
         </div>
