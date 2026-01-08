@@ -45,8 +45,11 @@ export default function GamePage() {
   // AI mode state
   const [isAIGame, setIsAIGame] = useState(false);
   const [aiDifficulty, setAIDifficulty] = useState('medium');
-  const [aiThinking, setAIThinking] = useState(false);
   const [pendingAIShot, setPendingAIShot] = useState(null);
+  const aiTurnTimerRef = useRef(null);
+  
+  // Derived state: AI is thinking when it's AI's turn and no pending shot yet
+  const aiThinking = isAIGame && gameState === 'playing' && currentPlayer === 2 && !pendingAIShot;
 
   const startGame = () => {
     setGameState('playing');
