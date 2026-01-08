@@ -1,5 +1,27 @@
 // Game Progress & User Data Management
 const STORAGE_KEY = 'arenaMarbles_userProgress';
+const PLAYER_ID_KEY = 'arenaMarbles_playerId';
+
+// Get the backend URL from environment
+const getBackendUrl = () => {
+  return process.env.REACT_APP_BACKEND_URL || '';
+};
+
+// Generate a unique player ID
+const generatePlayerId = () => {
+  return 'player_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+};
+
+// Get or create player ID
+export const getPlayerId = () => {
+  let playerId = localStorage.getItem(PLAYER_ID_KEY);
+  if (!playerId) {
+    playerId = generatePlayerId();
+    localStorage.setItem(PLAYER_ID_KEY, playerId);
+    console.log('[getPlayerId] Generated new player ID:', playerId);
+  }
+  return playerId;
+};
 
 // Check if running in Capacitor
 const isCapacitor = () => {
@@ -41,6 +63,71 @@ const storage = {
   
   setSync(key, value) {
     localStorage.setItem(key, value);
+  }
+};
+
+// ============================================================================
+// BACKEND SYNC FUNCTIONS
+// ============================================================================
+
+// Save player data to backend
+export const syncToBackend = async (data) => {
+  try {
+    const backendUrl = getBackendUrl();
+    if (!backendUrl) {
+      console.log('[syncToBackend] No backend URL configured');
+      return false;
+    }
+    
+    const playerId = getPlayerId();
+    const response = await fetch(`${backendUrl}/api/player/save`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        playerId: playerId,
+        data: data
+      })
+    });
+    
+    const result = await response.json();
+    if (result.success) {
+      console.log('[syncToBackend] Successfully synced to backend');
+      return true;
+    } else {
+      console.error('[syncToBackend] Failed:', result.error);
+      return false;
+    }
+  } catch (error) {
+    console.error('[syncToBackend] Error:', error);
+    return false;
+  }
+};
+
+// Load player data from backend
+export const loadFromBackend = async () => {
+  try {
+    const backendUrl = getBackendUrl();
+    if (!backendUrl) {
+      console.log('[loadFromBackend] No backend URL configured');
+      return null;
+    }
+    
+    const playerId = getPlayerId();
+    const response = await fetch(`${backendUrl}/api/player/${playerId}`);
+    const result = await response.json();
+    
+    if (result.success && result.data) {
+      console.log('[loadFromBackend] Loaded from backend, playerName:', result.data.playerName);
+      return result.data;
+    } else {
+      console.log('[loadFromBackend] No data found on backend');
+      return null;
+    }
+  } catch (error) {
+    console.error('[loadFromBackend] Error:', error);
+    return null;
   }
 };
 
