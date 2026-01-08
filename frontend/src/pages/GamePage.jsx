@@ -16,7 +16,7 @@ import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Play, RotateCcw, Info, User, Palette, Trophy, Edit2, Globe, Users, Bot } from 'lucide-react';
 import { toast } from 'sonner';
-import { updateGameStats, getUserData } from '../utils/gameProgress';
+import { updateGameStats, getUserData, initializeUserData } from '../utils/gameProgress';
 import { updateChallengeProgress } from '../utils/dailyChallenges';
 import { updateLeaderboard } from '../utils/leaderboard';
 import { AI_LEVELS, calculateAIShot, getAIThinkingMessage, getAITauntMessage } from '../utils/aiOpponent';
@@ -37,6 +37,26 @@ export default function GamePage() {
   const [marbleCustomization, setMarbleCustomization] = useState(getUserData().currentCustomization);
   const [pointCap, setPointCap] = useState(10); // Points needed to win
   const [playerName, setPlayerName] = useState(getUserData().playerName || '');
+  const [isLoading, setIsLoading] = useState(true); // Loading state for data sync
+  
+  // Initialize user data from backend on mount
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const data = await initializeUserData();
+        if (data) {
+          setPlayerName(data.playerName || '');
+          setMarbleCustomization(data.currentCustomization);
+          console.log('[GamePage] Initialized with playerName:', data.playerName);
+        }
+      } catch (error) {
+        console.error('[GamePage] Failed to initialize data:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadData();
+  }, []);
   
   // Online multiplayer state
   const [isOnlineGame, setIsOnlineGame] = useState(false);
