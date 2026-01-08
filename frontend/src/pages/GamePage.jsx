@@ -442,6 +442,10 @@ export default function GamePage() {
               resetTrigger={resetTrigger}
               selectedMap={selectedMap}
               marbleCustomization={marbleCustomization}
+              isAIGame={isAIGame}
+              aiDifficulty={aiDifficulty}
+              pendingAIShot={pendingAIShot}
+              onAIShotExecuted={() => setPendingAIShot(null)}
             />
           </motion.div>
 
@@ -570,6 +574,30 @@ export default function GamePage() {
                     </p>
                   )}
                 </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Mode Selection Overlay */}
+        <AnimatePresence>
+          {gameState === 'modeSelect' && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-background/80 backdrop-blur-md z-50 p-4 overflow-y-auto"
+            >
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                className="w-full py-8 min-h-full flex items-center justify-center"
+              >
+                <GameModeSelector
+                  onSelectMode={handleModeSelect}
+                  onBack={() => setGameState('menu')}
+                />
               </motion.div>
             </motion.div>
           )}
