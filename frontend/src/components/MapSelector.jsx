@@ -2,12 +2,12 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
-import { Check, ChevronRight, Lock, Trophy } from 'lucide-react';
+import { Check, ChevronRight, Lock, Trophy, ArrowLeft } from 'lucide-react';
 import { getMapList } from '../data/mapConfigs';
 import { getUserData, isMapUnlocked, MAP_UNLOCK_REQUIREMENTS } from '../utils/gameProgress';
 import MapPreview from './MapPreview';
 
-const MapSelector = ({ selectedMap, onSelectMap, onConfirm, pointCap, onPointCapChange }) => {
+const MapSelector = ({ selectedMap, onSelectMap, onConfirm, pointCap, onPointCapChange, onBack }) => {
   const allMaps = getMapList();
   const userData = getUserData();
   const userWins = userData.stats.gamesWon;
