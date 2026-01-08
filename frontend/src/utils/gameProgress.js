@@ -259,7 +259,7 @@ export const getUserData = () => {
   }
 };
 
-// Save user data to localStorage (and backup)
+// Save user data to localStorage (and backup) + sync to backend
 export const saveUserData = (data) => {
   try {
     const jsonData = JSON.stringify(data);
@@ -267,8 +267,49 @@ export const saveUserData = (data) => {
     // Also save to sessionStorage as backup
     sessionStorage.setItem(STORAGE_KEY, jsonData);
     console.log('[saveUserData] Saved playerName:', data.playerName);
+    
+    // Async sync to backend (fire and forget)
+    syncToBackend(data).catch(err => {
+      console.log('[saveUserData] Backend sync failed (will retry on next save):', err);
+    });
   } catch (error) {
     console.error('Error saving user data:', error);
+  }
+};
+
+// Initialize user data - tries backend first, then localStorage
+export const initializeUserData = async () => {
+  try {
+    // First, try to load from backend
+    const backendData = await loadFromBackend();
+    
+    if (backendData && backendData.playerName) {
+      console.log('[initializeUserData] Found data on backend, syncing to local');
+      // Save backend data to localStorage
+      const jsonData = JSON.stringify(backendData);
+      localStorage.setItem(STORAGE_KEY, jsonData);
+      sessionStorage.setItem(STORAGE_KEY, jsonData);
+      return backendData;
+    }
+    
+    // If no backend data, check localStorage
+    const localData = localStorage.getItem(STORAGE_KEY);
+    if (localData) {
+      const parsed = JSON.parse(localData);
+      if (parsed.playerName) {
+        console.log('[initializeUserData] Using local data, syncing to backend');
+        // Sync local data to backend
+        await syncToBackend(parsed);
+        return parsed;
+      }
+    }
+    
+    // No data anywhere, return initial data
+    console.log('[initializeUserData] No existing data found');
+    return getInitialUserData();
+  } catch (error) {
+    console.error('[initializeUserData] Error:', error);
+    return getUserData(); // Fallback to sync method
   }
 };
 
