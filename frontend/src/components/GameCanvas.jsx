@@ -27,6 +27,7 @@ const GameCanvas = ({
   const isDraggingRef = useRef(false);
   const dragStartRef = useRef({ x: 0, y: 0 });
   const dragCurrentRef = useRef({ x: 0, y: 0 });
+  const aiShotExecutedRef = useRef(false); // Track if AI already shot this turn
   const [isDragging, setIsDragging] = useState(false);
   const [aimVector, setAimVector] = useState({ x: 0, y: 0 });
   const [dragStart, setDragStart] = useState(null);
