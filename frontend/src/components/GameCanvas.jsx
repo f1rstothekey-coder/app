@@ -610,6 +610,67 @@ const GameCanvas = ({
     }, 2000);
   };
 
+  // AI Shot Execution Effect
+  useEffect(() => {
+    if (!pendingAIShot || !pendingAIShot.ready || !isAIGame) {
+      return;
+    }
+
+    if (gameState !== 'playing' || currentPlayer !== 2) {
+      return;
+    }
+
+    const aiMarble = player2MarbleRef.current;
+    const playerMarble = player1MarbleRef.current;
+    const canvas = canvasRef.current;
+
+    if (!aiMarble || !playerMarble || !canvas || !engineRef.current) {
+      console.log('AI shot cannot execute - missing refs');
+      return;
+    }
+
+    const { Body } = Matter;
+    const canvasSize = { 
+      width: canvas.clientWidth, 
+      height: canvas.clientHeight 
+    };
+
+    // Calculate AI shot
+    const shot = calculateAIShot(
+      aiMarble.position,
+      playerMarble.position,
+      canvasSize,
+      pendingAIShot.difficulty
+    );
+
+    console.log('AI executing shot:', shot);
+
+    // Track that AI (Player 2) made this shot
+    lastShotPlayerRef.current = 2;
+
+    // Apply the calculated velocity to AI's marble
+    const velocityScale = 0.5; // Scale factor to match human shots
+    Body.setVelocity(aiMarble, {
+      x: shot.velocity.x * velocityScale,
+      y: shot.velocity.y * velocityScale
+    });
+
+    const level = AI_LEVELS[pendingAIShot.difficulty.toUpperCase()];
+    toast.info(`${level.icon} AI launched!`, { duration: 1000 });
+
+    // Notify that AI shot was executed
+    onAIShotExecuted();
+
+    // Switch turn after a delay
+    setTimeout(() => {
+      if (gameState === 'playing') {
+        console.log('AI turn complete - switching to player');
+        onTurnEnd();
+      }
+    }, 2000);
+
+  }, [pendingAIShot, isAIGame, gameState, currentPlayer, onAIShotExecuted, onTurnEnd]);
+
   return (
     <div 
       className="relative w-full touch-none select-none"
