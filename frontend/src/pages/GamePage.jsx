@@ -30,6 +30,7 @@ export default function GamePage() {
   const [showCustomization, setShowCustomization] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [showPlayerName, setShowPlayerName] = useState(false);
+  const [showPassAndPlay, setShowPassAndPlay] = useState(false); // Hot seat transition screen
   const [resetTrigger, setResetTrigger] = useState(0);
   const [selectedMap, setSelectedMap] = useState('classic');
   const [marbleCustomization, setMarbleCustomization] = useState(getUserData().currentCustomization);
