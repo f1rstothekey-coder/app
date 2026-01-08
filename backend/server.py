@@ -87,6 +87,55 @@ class QuickMatchRequest(BaseModel):
     player_id: Optional[str] = None
 
 # ============================================================================
+# PLAYER DATA PERSISTENCE MODELS
+# ============================================================================
+
+class PlayerStats(BaseModel):
+    gamesPlayed: int = 0
+    gamesWon: int = 0
+    totalPoints: int = 0
+    player1Wins: int = 0
+    player2Wins: int = 0
+    highestScore: int = 0
+    favoriteMap: str = "classic"
+    totalHits: int = 0
+    perfectGames: int = 0
+
+class PlayerCustomization(BaseModel):
+    player1Color: str = "hsl(150 40% 60%)"
+    player2Color: str = "hsl(200 45% 65%)"
+    player1Skin: str = "default"
+    player2Skin: str = "default"
+    player1Trail: str = "none"
+    player2Trail: str = "none"
+
+class UnlockedCustomizations(BaseModel):
+    colors: List[str] = ["hsl(150 40% 60%)", "hsl(200 45% 65%)"]
+    skins: List[str] = ["default"]
+    trails: List[str] = ["none"]
+
+class DailyChallenges(BaseModel):
+    lastReset: Optional[str] = None
+    todaysChallenges: List[dict] = []
+    completedToday: List[str] = []
+
+class PlayerData(BaseModel):
+    playerId: str  # Unique identifier for the player
+    playerName: str = ""
+    stats: PlayerStats = PlayerStats()
+    unlockedMaps: List[str] = ["classic", "openField", "corridor", "splitpath"]
+    unlockedCustomizations: UnlockedCustomizations = UnlockedCustomizations()
+    currentCustomization: PlayerCustomization = PlayerCustomization()
+    achievements: dict = {}
+    dailyChallenges: DailyChallenges = DailyChallenges()
+    createdAt: str = ""
+    lastPlayed: str = ""
+
+class SavePlayerDataRequest(BaseModel):
+    playerId: str
+    data: dict  # Full player data object
+
+# ============================================================================
 # GAME MANAGER - Handles all game state and connections
 # ============================================================================
 
