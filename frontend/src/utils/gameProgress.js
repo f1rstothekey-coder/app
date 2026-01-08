@@ -12,14 +12,30 @@ const generatePlayerId = () => {
   return 'player_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
 };
 
-// Get or create player ID
+// Get or create player ID (checks multiple storage locations)
 export const getPlayerId = () => {
+  // Try localStorage first
   let playerId = localStorage.getItem(PLAYER_ID_KEY);
+  
+  // Try sessionStorage as backup
+  if (!playerId) {
+    playerId = sessionStorage.getItem(PLAYER_ID_KEY);
+    if (playerId) {
+      console.log('[getPlayerId] Restored from sessionStorage');
+      localStorage.setItem(PLAYER_ID_KEY, playerId);
+    }
+  }
+  
+  // Generate new if not found anywhere
   if (!playerId) {
     playerId = generatePlayerId();
-    localStorage.setItem(PLAYER_ID_KEY, playerId);
     console.log('[getPlayerId] Generated new player ID:', playerId);
   }
+  
+  // Save to both storages for redundancy
+  localStorage.setItem(PLAYER_ID_KEY, playerId);
+  sessionStorage.setItem(PLAYER_ID_KEY, playerId);
+  
   return playerId;
 };
 
