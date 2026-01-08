@@ -47,6 +47,7 @@ export default function GamePage() {
   const [aiDifficulty, setAIDifficulty] = useState('medium');
   const [pendingAIShot, setPendingAIShot] = useState(null);
   const aiTurnTimerRef = useRef(null);
+  const aiTurnProcessedRef = useRef(false); // Track if AI turn is already being processed
   
   // Derived state: AI is thinking when it's AI's turn and no pending shot yet
   const aiThinking = isAIGame && gameState === 'playing' && currentPlayer === 2 && !pendingAIShot;
