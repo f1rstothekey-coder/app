@@ -295,7 +295,7 @@ export default function GamePage() {
     }, 3000);
   };
 
-  const switchTurn = () => {
+  const switchTurn = useCallback(() => {
     console.log('=== SWITCHING TURN ===');
     console.log('From player:', currentPlayer);
     setCurrentPlayer(prev => {
@@ -303,7 +303,37 @@ export default function GamePage() {
       console.log('To player:', newPlayer);
       return newPlayer;
     });
-  };
+  }, [currentPlayer]);
+
+  // Execute AI shot - this will be called from GameCanvas
+  const executeAIShot = useCallback((shotData) => {
+    console.log('Executing AI shot:', shotData);
+    setPendingAIShot(shotData);
+  }, []);
+
+  // AI Turn Handler - triggered when it's the AI's turn (Player 2 in AI mode)
+  useEffect(() => {
+    if (!isAIGame || gameState !== 'playing' || currentPlayer !== 2) {
+      return;
+    }
+
+    console.log('AI Turn detected - preparing AI shot');
+    setAIThinking(true);
+
+    const level = AI_LEVELS[aiDifficulty.toUpperCase()];
+    const thinkingMessage = getAIThinkingMessage(aiDifficulty);
+    
+    toast.info(`${level.icon} ${thinkingMessage}`, { duration: level.reactionDelay });
+
+    // Delay before AI takes shot (simulates thinking)
+    const thinkingTimer = setTimeout(() => {
+      setAIThinking(false);
+      // Signal to GameCanvas that AI should shoot now
+      setPendingAIShot({ ready: true, difficulty: aiDifficulty });
+    }, level.reactionDelay);
+
+    return () => clearTimeout(thinkingTimer);
+  }, [isAIGame, gameState, currentPlayer, aiDifficulty]);
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-muted/20 to-accent/30">
@@ -455,10 +485,10 @@ export default function GamePage() {
                   {/* Local Play */}
                   <Button
                     className="w-full btn-game btn-primary text-lg h-14"
-                    onClick={showMapSelection}
+                    onClick={showModeSelection}
                   >
                     <Users className="mr-2 h-5 w-5" />
-                    Local Play
+                    Play Game
                   </Button>
                   
                   {/* Online Play */}
