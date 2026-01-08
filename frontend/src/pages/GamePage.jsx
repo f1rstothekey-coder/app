@@ -303,12 +303,22 @@ export default function GamePage() {
   const switchTurn = useCallback(() => {
     console.log('=== SWITCHING TURN ===');
     console.log('From player:', currentPlayer);
-    setCurrentPlayer(prev => {
-      const newPlayer = prev === 1 ? 2 : 1;
-      console.log('To player:', newPlayer);
-      return newPlayer;
-    });
-  }, [currentPlayer]);
+    
+    const newPlayer = currentPlayer === 1 ? 2 : 1;
+    
+    // Show Pass and Play screen for local 2-player mode (not AI, not online)
+    if (!isAIGame && !isOnlineGame) {
+      setShowPassAndPlay(true);
+    }
+    
+    setCurrentPlayer(newPlayer);
+    console.log('To player:', newPlayer);
+  }, [currentPlayer, isAIGame, isOnlineGame]);
+
+  // Handle Pass and Play confirmation
+  const handlePassAndPlayReady = useCallback(() => {
+    setShowPassAndPlay(false);
+  }, []);
 
   // AI Turn Handler - triggered when it's the AI's turn (Player 2 in AI mode)
   useEffect(() => {
