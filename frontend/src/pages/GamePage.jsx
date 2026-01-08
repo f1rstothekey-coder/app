@@ -661,6 +661,7 @@ export default function GamePage() {
                   onConfirm={confirmMapAndStart}
                   pointCap={pointCap}
                   onPointCapChange={setPointCap}
+                  onBack={() => setGameState('modeSelect')}
                 />
               </motion.div>
             </motion.div>
