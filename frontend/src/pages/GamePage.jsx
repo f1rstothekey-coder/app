@@ -305,25 +305,31 @@ export default function GamePage() {
     });
   }, [currentPlayer]);
 
-  // Execute AI shot - this will be called from GameCanvas
-  const executeAIShot = useCallback((shotData) => {
-    console.log('Executing AI shot:', shotData);
-    setPendingAIShot(shotData);
-  }, []);
-
   // AI Turn Handler - triggered when it's the AI's turn (Player 2 in AI mode)
   useEffect(() => {
     if (!isAIGame || gameState !== 'playing' || currentPlayer !== 2) {
+      // Reset AI state when conditions are not met
+      if (aiThinking) {
+        setAIThinking(false);
+      }
+      return;
+    }
+
+    // Only start AI turn if we're not already thinking and no pending shot
+    if (aiThinking || pendingAIShot) {
       return;
     }
 
     console.log('AI Turn detected - preparing AI shot');
-    setAIThinking(true);
 
     const level = AI_LEVELS[aiDifficulty.toUpperCase()];
     const thinkingMessage = getAIThinkingMessage(aiDifficulty);
     
-    toast.info(`${level.icon} ${thinkingMessage}`, { duration: level.reactionDelay });
+    // Use requestAnimationFrame to batch state updates
+    requestAnimationFrame(() => {
+      setAIThinking(true);
+      toast.info(`${level.icon} ${thinkingMessage}`, { duration: level.reactionDelay });
+    });
 
     // Delay before AI takes shot (simulates thinking)
     const thinkingTimer = setTimeout(() => {
@@ -333,7 +339,7 @@ export default function GamePage() {
     }, level.reactionDelay);
 
     return () => clearTimeout(thinkingTimer);
-  }, [isAIGame, gameState, currentPlayer, aiDifficulty]);
+  }, [isAIGame, gameState, currentPlayer, aiDifficulty, aiThinking, pendingAIShot]);
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-muted/20 to-accent/30">
