@@ -4,6 +4,11 @@ import { getUserData, saveUserData } from './gameProgress';
 const LEADERBOARD_KEY = 'arenaMarbles_leaderboard';
 const MAX_LEADERBOARD_ENTRIES = 100;
 
+// Get backend URL
+const getBackendUrl = () => {
+  return process.env.REACT_APP_BACKEND_URL || '';
+};
+
 // Leaderboard entry structure
 export const createLeaderboardEntry = (playerName, stats) => ({
   id: Date.now(),
@@ -16,6 +21,26 @@ export const createLeaderboardEntry = (playerName, stats) => ({
   timestamp: Date.now()
 });
 
+// Fetch leaderboard from backend
+export const fetchLeaderboardFromBackend = async () => {
+  try {
+    const backendUrl = getBackendUrl();
+    if (!backendUrl) return null;
+    
+    const response = await fetch(`${backendUrl}/api/leaderboard`);
+    const result = await response.json();
+    
+    if (result.success && result.leaderboard) {
+      console.log('[fetchLeaderboard] Got', result.leaderboard.length, 'entries from backend');
+      return result.leaderboard;
+    }
+    return null;
+  } catch (error) {
+    console.error('[fetchLeaderboard] Error:', error);
+    return null;
+  }
+};
+
 // Get local leaderboard
 export const getLeaderboard = () => {
   try {
@@ -26,6 +51,26 @@ export const getLeaderboard = () => {
     console.error('Error loading leaderboard:', error);
     return [];
   }
+};
+
+// Get combined leaderboard (backend + local)
+export const getCombinedLeaderboard = async () => {
+  // Try backend first
+  const backendLeaderboard = await fetchLeaderboardFromBackend();
+  if (backendLeaderboard && backendLeaderboard.length > 0) {
+    // Convert backend format to local format
+    return backendLeaderboard.map((entry, index) => ({
+      id: index,
+      playerName: entry.name,
+      gamesWon: entry.wins,
+      gamesPlayed: entry.gamesPlayed,
+      winRate: entry.gamesPlayed > 0 ? ((entry.wins / entry.gamesPlayed) * 100).toFixed(1) : 0,
+      rank: entry.rank
+    }));
+  }
+  
+  // Fallback to local
+  return getLeaderboard();
 };
 
 // Save leaderboard
