@@ -317,12 +317,25 @@ export default function GamePage() {
       aiTurnTimerRef.current = null;
     }
 
+    // Reset processing flag when it's player's turn
+    if (currentPlayer === 1) {
+      aiTurnProcessedRef.current = false;
+      return;
+    }
+
     // Only proceed if all conditions are met
     if (!isAIGame || gameState !== 'playing' || currentPlayer !== 2 || pendingAIShot) {
       return;
     }
 
+    // Prevent re-triggering if already processing
+    if (aiTurnProcessedRef.current) {
+      console.log('AI turn already being processed, skipping');
+      return;
+    }
+
     console.log('AI Turn detected - preparing AI shot');
+    aiTurnProcessedRef.current = true;
 
     const level = AI_LEVELS[aiDifficulty.toUpperCase()];
     const thinkingMessage = getAIThinkingMessage(aiDifficulty);
@@ -331,8 +344,11 @@ export default function GamePage() {
 
     // Delay before AI takes shot (simulates thinking)
     aiTurnTimerRef.current = setTimeout(() => {
-      // Signal to GameCanvas that AI should shoot now
-      setPendingAIShot({ ready: true, difficulty: aiDifficulty });
+      // Double-check it's still AI's turn before setting pending shot
+      if (currentPlayer === 2 && gameState === 'playing') {
+        // Signal to GameCanvas that AI should shoot now
+        setPendingAIShot({ ready: true, difficulty: aiDifficulty });
+      }
     }, level.reactionDelay);
 
     return () => {
