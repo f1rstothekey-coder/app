@@ -118,7 +118,7 @@ test_plan:
 
 agent_communication:
   - agent: "main"
-    message: "Implemented visual trail effects for marbles. Three trail types: glow (radial gradient), fire (flickering particles with glow), and rainbow (colorful diamond sparkles). Trails are rendered on a separate canvas layer, track marble positions during movement, and fade when marble stops. Need testing agent to verify trails display correctly during gameplay."
+    message: "Implemented Play vs AI feature. The GameModeSelector shows 4 difficulty levels (Easy, Medium, Hard, Expert) with accuracy indicators. AI turn logic triggers when currentPlayer=2 and isAIGame=true. The AI calculates shots using calculateAIShot() from aiOpponent.js which considers target direction, accuracy variance based on difficulty, and power scaling. UI shows 'AI is thinking...' indicator and toast messages for AI actions. Verified via screenshots: AI turn indicator works, thinking state displays, AI launches shots, and turns switch correctly. Please test the full AI gameplay loop including scoring when marbles collide."
   - agent: "testing"
     message: "✅ TRAIL EFFECTS VERIFIED: Successfully tested customization screen - all 4 trail options (None, Glow, Fire, Rainbow) visible and unlocked. Applied Glow for Player 1 and Fire for Player 2. Trail rendering system properly implemented with separate canvas layer, position tracking, and fade effects. Game flow works correctly from customization to map selection. Ready for main agent to summarize and finish."
   - agent: "testing"
