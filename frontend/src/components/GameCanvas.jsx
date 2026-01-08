@@ -625,6 +625,12 @@ const GameCanvas = ({
       return;
     }
 
+    // Prevent double execution
+    if (aiShotExecutedRef.current) {
+      console.log('AI shot already executed this turn, skipping');
+      return;
+    }
+
     const aiMarble = player2MarbleRef.current;
     const playerMarble = player1MarbleRef.current;
     const canvas = canvasRef.current;
@@ -634,7 +640,10 @@ const GameCanvas = ({
       return;
     }
 
-    // Clear pending shot FIRST to prevent re-execution
+    // Mark as executed FIRST to prevent re-execution
+    aiShotExecutedRef.current = true;
+    
+    // Clear pending shot
     onAIShotExecuted();
 
     const { Body } = Matter;
@@ -670,12 +679,21 @@ const GameCanvas = ({
     setTimeout(() => {
       if (gameState === 'playing') {
         console.log('AI turn complete - switching to player');
+        // Reset the executed flag when switching turns
+        aiShotExecutedRef.current = false;
         onTurnEnd();
       }
     }, 2000);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingAIShot]); // Only depend on pendingAIShot to prevent re-triggers
+
+  // Reset AI shot executed flag when turn changes to player
+  useEffect(() => {
+    if (currentPlayer === 1) {
+      aiShotExecutedRef.current = false;
+    }
+  }, [currentPlayer]);
 
   return (
     <div 
