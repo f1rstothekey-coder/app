@@ -50,12 +50,22 @@ const MapSelector = ({ selectedMap, onSelectMap, onConfirm, pointCap, onPointCap
 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6">
-      <div className="text-center space-y-2">
-        <h2 className="text-3xl font-bold text-foreground">Choose Your Arena</h2>
-        <p className="text-muted-foreground">Select a map and game length!</p>
-        <p className="text-sm text-muted-foreground">
-          You have {userWins} {userWins === 1 ? 'win' : 'wins'} • {userData.unlockedMaps.length}/{maps.length} maps unlocked
-        </p>
+      {/* Header with Back Button */}
+      <div className="flex items-center gap-4">
+        {onBack && (
+          <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0">
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+        )}
+        <div className="flex-1 text-center space-y-2">
+          <h2 className="text-3xl font-bold text-foreground">Choose Your Arena</h2>
+          <p className="text-muted-foreground">Select a map and game length!</p>
+          <p className="text-sm text-muted-foreground">
+            You have {userWins} {userWins === 1 ? 'win' : 'wins'} • {userData.unlockedMaps.length}/{maps.length} maps unlocked
+          </p>
+        </div>
+        {/* Spacer to balance the back button */}
+        {onBack && <div className="w-10 shrink-0" />}
       </div>
 
       {/* Point Cap Selection */}
