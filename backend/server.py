@@ -1064,10 +1064,24 @@ async def websocket_endpoint(websocket: WebSocket, player_id: str):
 # Include the router in the main app
 app.include_router(api_router)
 
+# Get allowed origins from environment or use defaults
+ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:8001",
+    "https://marble-arena-2.preview.emergentagent.com",
+]
+
+# Add any additional origins from environment
+import os
+extra_origins = os.environ.get("ALLOWED_ORIGINS", "").split(",")
+for origin in extra_origins:
+    if origin.strip():
+        ALLOWED_ORIGINS.append(origin.strip())
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
