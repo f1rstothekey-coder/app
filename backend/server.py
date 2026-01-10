@@ -2,7 +2,8 @@
 Arena Marbles - Online Multiplayer Game Server
 WebSocket-based real-time game synchronization
 """
-from fastapi import FastAPI, APIRouter, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, APIRouter, WebSocket, WebSocketDisconnect, Request, Response, HTTPException
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -12,10 +13,13 @@ import json
 import random
 import string
 import asyncio
+import httpx
+import bcrypt
+import jwt
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Dict, Optional, Set
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import uuid
 
 ROOT_DIR = Path(__file__).parent
@@ -25,6 +29,11 @@ load_dotenv(ROOT_DIR / '.env')
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
+
+# JWT Secret - generate a secure one for production
+JWT_SECRET = os.environ.get('JWT_SECRET', 'arena-marbles-secret-key-change-in-production')
+JWT_ALGORITHM = "HS256"
+SESSION_EXPIRY_DAYS = 7
 
 # Create the main app
 app = FastAPI(title="Arena Marbles API")
