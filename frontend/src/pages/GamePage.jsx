@@ -680,11 +680,11 @@ export default function GamePage() {
                         <Edit2 className="ml-2 h-3 w-3 opacity-50" />
                       </Button>
                     </div>
-                  ) : (
+                  ) : !isAuthenticated ? (
                     <p className="text-sm text-muted-foreground text-center">
-                      Set your name to join the leaderboard!
+                      Sign in or set a guest name to join the leaderboard!
                     </p>
-                  )}
+                  ) : null}
                 </div>
               </motion.div>
             </motion.div>
