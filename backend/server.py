@@ -653,6 +653,289 @@ async def check_name_availability(player_name: str, current_player_id: Optional[
         return {"success": False, "available": False, "error": str(e)}
 
 # ============================================================================
+# AUTHENTICATION ENDPOINTS
+# ============================================================================
+
+@api_router.post("/auth/register")
+async def register(request: RegisterRequest, response: Response):
+    """Register a new user with username and password"""
+    try:
+        username = request.username.strip().lower()
+        display_name = request.displayName or request.username
+        
+        # Validate username
+        if len(username) < 3 or len(username) > 20:
+            return {"success": False, "message": "Username must be 3-20 characters"}
+        
+        if not username.isalnum():
+            return {"success": False, "message": "Username can only contain letters and numbers"}
+        
+        # Validate password
+        if len(request.password) < 6:
+            return {"success": False, "message": "Password must be at least 6 characters"}
+        
+        # Check if username already exists
+        existing_user = await db.users.find_one({"username": username})
+        if existing_user:
+            return {"success": False, "message": "Username already taken"}
+        
+        # Check if display name already exists (for leaderboard uniqueness)
+        existing_display = await db.users.find_one({
+            "displayName": {"$regex": f"^{display_name}$", "$options": "i"}
+        })
+        if existing_display:
+            return {"success": False, "message": "Display name already taken"}
+        
+        # Create user
+        user_id = f"user_{uuid.uuid4().hex[:12]}"
+        user_doc = {
+            "user_id": user_id,
+            "username": username,
+            "displayName": display_name,
+            "password_hash": hash_password(request.password),
+            "authMethod": "password",
+            "email": None,
+            "picture": None,
+            "stats": {
+                "gamesPlayed": 0,
+                "gamesWon": 0,
+                "totalPoints": 0,
+                "player1Wins": 0,
+                "player2Wins": 0,
+                "highestScore": 0,
+                "favoriteMap": "classic",
+                "totalHits": 0,
+                "perfectGames": 0
+            },
+            "unlockedMaps": ["classic", "openField", "corridor", "splitpath"],
+            "achievements": {},
+            "createdAt": datetime.now(timezone.utc).isoformat(),
+            "lastLogin": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.users.insert_one(user_doc)
+        
+        # Create JWT token
+        token = create_jwt_token(user_id, username)
+        
+        # Set cookie
+        response.set_cookie(
+            key="session_token",
+            value=token,
+            httponly=True,
+            secure=True,
+            samesite="none",
+            max_age=SESSION_EXPIRY_DAYS * 24 * 60 * 60,
+            path="/"
+        )
+        
+        # Return user data (without sensitive info)
+        user_response = {k: v for k, v in user_doc.items() if k != "password_hash"}
+        del user_response["_id"] if "_id" in user_response else None
+        
+        logger.info(f"New user registered: {username}")
+        return {"success": True, "message": "Registration successful", "user": user_response, "token": token}
+    
+    except Exception as e:
+        logger.error(f"Registration error: {e}")
+        return {"success": False, "message": "Registration failed"}
+
+@api_router.post("/auth/login")
+async def login(request: LoginRequest, response: Response):
+    """Login with username and password"""
+    try:
+        username = request.username.strip().lower()
+        
+        # Find user
+        user = await db.users.find_one({"username": username})
+        if not user:
+            return {"success": False, "message": "Invalid username or password"}
+        
+        # Verify password
+        if not verify_password(request.password, user.get("password_hash", "")):
+            return {"success": False, "message": "Invalid username or password"}
+        
+        # Update last login
+        await db.users.update_one(
+            {"user_id": user["user_id"]},
+            {"$set": {"lastLogin": datetime.now(timezone.utc).isoformat()}}
+        )
+        
+        # Create JWT token
+        token = create_jwt_token(user["user_id"], username)
+        
+        # Set cookie
+        response.set_cookie(
+            key="session_token",
+            value=token,
+            httponly=True,
+            secure=True,
+            samesite="none",
+            max_age=SESSION_EXPIRY_DAYS * 24 * 60 * 60,
+            path="/"
+        )
+        
+        # Return user data
+        user_response = {k: v for k, v in user.items() if k not in ["password_hash", "_id"]}
+        
+        logger.info(f"User logged in: {username}")
+        return {"success": True, "message": "Login successful", "user": user_response, "token": token}
+    
+    except Exception as e:
+        logger.error(f"Login error: {e}")
+        return {"success": False, "message": "Login failed"}
+
+@api_router.post("/auth/google")
+async def google_auth(request: GoogleAuthRequest, response: Response):
+    """Authenticate with Google OAuth via Emergent Auth"""
+    try:
+        session_id = request.sessionId
+        
+        # Get session data from Emergent Auth
+        async with httpx.AsyncClient() as client:
+            auth_response = await client.get(
+                "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+                headers={"X-Session-ID": session_id}
+            )
+        
+        if auth_response.status_code != 200:
+            logger.error(f"Google auth failed: {auth_response.text}")
+            return {"success": False, "message": "Google authentication failed"}
+        
+        google_data = auth_response.json()
+        email = google_data.get("email")
+        name = google_data.get("name")
+        picture = google_data.get("picture")
+        
+        if not email:
+            return {"success": False, "message": "Could not get email from Google"}
+        
+        # Check if user exists
+        user = await db.users.find_one({"email": email})
+        
+        if user:
+            # Update existing user
+            await db.users.update_one(
+                {"email": email},
+                {"$set": {
+                    "displayName": name or user.get("displayName"),
+                    "picture": picture,
+                    "lastLogin": datetime.now(timezone.utc).isoformat()
+                }}
+            )
+            user_id = user["user_id"]
+            display_name = name or user.get("displayName")
+        else:
+            # Create new user
+            user_id = f"user_{uuid.uuid4().hex[:12]}"
+            
+            # Generate unique display name if name is taken
+            display_name = name or email.split("@")[0]
+            existing = await db.users.find_one({
+                "displayName": {"$regex": f"^{display_name}$", "$options": "i"}
+            })
+            if existing:
+                display_name = f"{display_name}_{uuid.uuid4().hex[:4]}"
+            
+            user_doc = {
+                "user_id": user_id,
+                "username": email.split("@")[0].lower(),
+                "displayName": display_name,
+                "email": email,
+                "picture": picture,
+                "authMethod": "google",
+                "password_hash": None,
+                "stats": {
+                    "gamesPlayed": 0,
+                    "gamesWon": 0,
+                    "totalPoints": 0,
+                    "player1Wins": 0,
+                    "player2Wins": 0,
+                    "highestScore": 0,
+                    "favoriteMap": "classic",
+                    "totalHits": 0,
+                    "perfectGames": 0
+                },
+                "unlockedMaps": ["classic", "openField", "corridor", "splitpath"],
+                "achievements": {},
+                "createdAt": datetime.now(timezone.utc).isoformat(),
+                "lastLogin": datetime.now(timezone.utc).isoformat()
+            }
+            await db.users.insert_one(user_doc)
+            user = user_doc
+        
+        # Create JWT token
+        token = create_jwt_token(user_id, email)
+        
+        # Set cookie
+        response.set_cookie(
+            key="session_token",
+            value=token,
+            httponly=True,
+            secure=True,
+            samesite="none",
+            max_age=SESSION_EXPIRY_DAYS * 24 * 60 * 60,
+            path="/"
+        )
+        
+        # Get updated user data
+        user_data = await db.users.find_one({"user_id": user_id}, {"_id": 0, "password_hash": 0})
+        
+        logger.info(f"Google auth successful: {email}")
+        return {"success": True, "message": "Google login successful", "user": user_data, "token": token}
+    
+    except Exception as e:
+        logger.error(f"Google auth error: {e}")
+        return {"success": False, "message": "Google authentication failed"}
+
+@api_router.get("/auth/me")
+async def get_current_user_endpoint(request: Request):
+    """Get the currently authenticated user"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return {"success": True, "user": user}
+
+@api_router.post("/auth/logout")
+async def logout(response: Response):
+    """Logout the current user"""
+    response.delete_cookie(key="session_token", path="/")
+    return {"success": True, "message": "Logged out successfully"}
+
+@api_router.post("/auth/update-stats")
+async def update_user_stats(request: Request):
+    """Update the authenticated user's stats after a game"""
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    try:
+        body = await request.json()
+        stats_update = body.get("stats", {})
+        
+        # Build update query
+        update_fields = {}
+        for key, value in stats_update.items():
+            if key in ["gamesPlayed", "gamesWon", "totalPoints", "player1Wins", 
+                      "player2Wins", "totalHits", "perfectGames"]:
+                update_fields[f"stats.{key}"] = value
+            elif key == "highestScore":
+                # Only update if new score is higher
+                if value > user.get("stats", {}).get("highestScore", 0):
+                    update_fields[f"stats.{key}"] = value
+        
+        if update_fields:
+            await db.users.update_one(
+                {"user_id": user["user_id"]},
+                {"$set": update_fields}
+            )
+        
+        return {"success": True, "message": "Stats updated"}
+    except Exception as e:
+        logger.error(f"Error updating stats: {e}")
+        raise HTTPException(status_code=500, detail="Failed to update stats")
+
+# ============================================================================
 # WEBSOCKET ENDPOINT
 # ============================================================================
 
