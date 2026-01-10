@@ -827,6 +827,21 @@ export default function GamePage() {
             />
           )}
         </AnimatePresence>
+
+        {/* Auth Modal */}
+        <AnimatePresence>
+          {showAuthModal && (
+            <AuthModal 
+              onClose={() => setShowAuthModal(false)}
+              onSuccess={() => {
+                // Refresh data after login
+                if (user?.displayName) {
+                  setPlayerName(user.displayName);
+                }
+              }}
+            />
+          )}
+        </AnimatePresence>
       </main>
 
       {/* Footer */}
