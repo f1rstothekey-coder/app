@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import { X, User, Edit2, Check, RotateCcw, Search, ArrowLeft } from 'lucide-react';
+import { X, User, Edit2, Check, RotateCcw, Search, ArrowLeft, AlertCircle } from 'lucide-react';
 import { getUserData, saveUserData, getPlayerId } from '../utils/gameProgress';
 import { updateLeaderboard } from '../utils/leaderboard';
 import { toast } from 'sonner';
@@ -17,14 +17,34 @@ const getBackendUrl = () => {
 
 const PlayerNameModal = ({ onClose }) => {
   const userData = getUserData();
+  const currentPlayerId = getPlayerId();
   const [playerName, setPlayerName] = useState(userData.playerName || '');
   const [isEditing, setIsEditing] = useState(!userData.playerName);
   const [mode, setMode] = useState('normal'); // 'normal', 'recover'
   const [recoverName, setRecoverName] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [searchResult, setSearchResult] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [nameError, setNameError] = useState('');
 
-  const handleSave = () => {
+  // Check if name is available
+  const checkNameAvailability = async (name) => {
+    try {
+      const backendUrl = getBackendUrl();
+      if (!backendUrl) return { available: true };
+      
+      const response = await fetch(
+        `${backendUrl}/api/player/check-name/${encodeURIComponent(name)}?current_player_id=${currentPlayerId}`
+      );
+      const result = await response.json();
+      return result;
+    } catch (error) {
+      console.error('Error checking name:', error);
+      return { available: true }; // Allow on error to not block user
+    }
+  };
+
+  const handleSave = async () => {
     if (!playerName.trim()) {
       toast.error('Please enter a name');
       return;
@@ -34,16 +54,48 @@ const PlayerNameModal = ({ onClose }) => {
       toast.error('Name must be 2-20 characters');
       return;
     }
-    
-    // Save to user data
-    userData.playerName = playerName.trim();
-    saveUserData(userData);
-    
-    // Always add to leaderboard when name is set
-    updateLeaderboard(playerName.trim());
-    
-    toast.success('Name saved!');
-    onClose();
+
+    // If the name hasn't changed, just close
+    if (playerName.trim().toLowerCase() === userData.playerName?.toLowerCase()) {
+      onClose();
+      return;
+    }
+
+    setIsSaving(true);
+    setNameError('');
+
+    try {
+      // Check if name is already taken
+      const availability = await checkNameAvailability(playerName.trim());
+      
+      if (!availability.available) {
+        setNameError('This name is already taken. Please choose a different name.');
+        toast.error('Name already taken!');
+        setIsSaving(false);
+        return;
+      }
+      
+      // Save to user data
+      userData.playerName = playerName.trim();
+      saveUserData(userData);
+      
+      // Always add to leaderboard when name is set
+      updateLeaderboard(playerName.trim());
+      
+      toast.success('Name saved!');
+      onClose();
+    } catch (error) {
+      toast.error('Error saving name');
+      console.error(error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Clear error when name changes
+  const handleNameChange = (e) => {
+    setPlayerName(e.target.value);
+    if (nameError) setNameError('');
   };
 
   const handleSearchAccount = async () => {
