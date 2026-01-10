@@ -730,8 +730,7 @@ async def register(request: RegisterRequest, response: Response):
         )
         
         # Return user data (without sensitive info)
-        user_response = {k: v for k, v in user_doc.items() if k != "password_hash"}
-        del user_response["_id"] if "_id" in user_response else None
+        user_response = {k: v for k, v in user_doc.items() if k not in ["password_hash", "_id"]}
         
         logger.info(f"New user registered: {username}")
         return {"success": True, "message": "Registration successful", "user": user_response, "token": token}
