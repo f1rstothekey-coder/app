@@ -12,15 +12,17 @@ import PlayerNameModal from '../components/PlayerNameModal';
 import OnlineLobby from '../components/OnlineLobby';
 import GameModeSelector from '../components/GameModeSelector';
 import PassAndPlayScreen from '../components/PassAndPlayScreen';
+import AuthModal from '../components/AuthModal';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { Play, RotateCcw, Info, User, Palette, Trophy, Edit2, Globe, Users, Bot } from 'lucide-react';
+import { Play, RotateCcw, Info, User, Palette, Trophy, Edit2, Globe, Users, Bot, LogIn, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { updateGameStats, getUserData, initializeUserData } from '../utils/gameProgress';
 import { updateChallengeProgress } from '../utils/dailyChallenges';
 import { updateLeaderboard } from '../utils/leaderboard';
 import { AI_LEVELS, calculateAIShot, getAIThinkingMessage, getAITauntMessage } from '../utils/aiOpponent';
 import gameSocket from '../services/gameSocket';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function GamePage() {
   const [gameState, setGameState] = useState('menu'); // menu, modeSelect, mapSelect, playing, paused, online
