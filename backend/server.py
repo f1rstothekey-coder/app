@@ -533,6 +533,37 @@ async def get_player_by_name(player_name: str):
         logger.error(f"Error finding player by name: {e}")
         return {"success": False, "data": None, "error": str(e)}
 
+@api_router.get("/player/check-name/{player_name}")
+async def check_name_availability(player_name: str, current_player_id: Optional[str] = None):
+    """Check if a player name is available (not already taken by another player)"""
+    try:
+        # Search for existing player with this name (case-insensitive)
+        query = {"playerName": {"$regex": f"^{player_name}$", "$options": "i"}}
+        
+        # If current_player_id is provided, exclude that player from the search
+        # (allows a player to keep their own name)
+        if current_player_id:
+            query["playerId"] = {"$ne": current_player_id}
+        
+        existing_player = await db.players.find_one(query, {"_id": 0, "playerId": 1, "playerName": 1})
+        
+        if existing_player:
+            logger.info(f"Name '{player_name}' is already taken by player {existing_player.get('playerId')}")
+            return {
+                "success": True, 
+                "available": False, 
+                "message": "This name is already taken by another player"
+            }
+        else:
+            return {
+                "success": True, 
+                "available": True, 
+                "message": "Name is available"
+            }
+    except Exception as e:
+        logger.error(f"Error checking name availability: {e}")
+        return {"success": False, "available": False, "error": str(e)}
+
 # ============================================================================
 # WEBSOCKET ENDPOINT
 # ============================================================================
