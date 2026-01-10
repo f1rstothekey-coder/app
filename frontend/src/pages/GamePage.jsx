@@ -577,15 +577,54 @@ export default function GamePage() {
                     Play Online
                   </Button>
                   
-                  {/* Player Name Button - prominent if not set */}
-                  {!playerName && (
+                  {/* Login/Account Section */}
+                  {isAuthenticated ? (
+                    <div className="p-3 rounded-xl bg-primary/10 border border-primary/20">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          {user?.picture ? (
+                            <img src={user.picture} alt="" className="w-8 h-8 rounded-full" />
+                          ) : (
+                            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                              <User className="h-4 w-4 text-primary" />
+                            </div>
+                          )}
+                          <div>
+                            <p className="text-sm font-medium text-foreground">{user?.displayName}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {user?.authMethod === 'google' ? 'Google Account' : 'Logged in'}
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={logout}
+                          className="text-muted-foreground hover:text-foreground"
+                        >
+                          <LogOut className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <Button
+                      className="w-full rounded-xl h-12 btn-game"
+                      onClick={() => setShowAuthModal(true)}
+                    >
+                      <LogIn className="mr-2 h-4 w-4" />
+                      Sign In / Create Account
+                    </Button>
+                  )}
+                  
+                  {/* Guest Name Button - only show if not logged in and no local name */}
+                  {!isAuthenticated && !playerName && (
                     <Button
                       variant="outline"
                       className="w-full rounded-xl h-12 border-primary/50 animate-pulse"
                       onClick={() => setShowPlayerName(true)}
                     >
                       <User className="mr-2 h-4 w-4" />
-                      Set Your Name
+                      Set Guest Name
                     </Button>
                   )}
                   
