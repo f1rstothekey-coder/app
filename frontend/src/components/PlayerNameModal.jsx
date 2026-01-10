@@ -224,15 +224,22 @@ const PlayerNameModal = ({ onClose }) => {
                     <Input
                       placeholder="Your name"
                       value={playerName}
-                      onChange={(e) => setPlayerName(e.target.value)}
+                      onChange={handleNameChange}
                       maxLength={20}
-                      className="text-lg"
-                      onKeyPress={(e) => e.key === 'Enter' && handleSave()}
+                      className={`text-lg ${nameError ? 'border-red-500 focus:border-red-500' : ''}`}
+                      onKeyPress={(e) => e.key === 'Enter' && !isSaving && handleSave()}
                       autoFocus
                     />
-                    <p className="text-xs text-muted-foreground mt-2">
-                      {playerName.length}/20 characters • This name will appear on the leaderboard
-                    </p>
+                    {nameError ? (
+                      <div className="flex items-center gap-1 mt-2 text-red-500">
+                        <AlertCircle className="h-3 w-3" />
+                        <p className="text-xs">{nameError}</p>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-muted-foreground mt-2">
+                        {playerName.length}/20 characters • Names must be unique
+                      </p>
+                    )}
                   </div>
 
                   {userData.stats.gamesWon > 0 && (
@@ -249,6 +256,7 @@ const PlayerNameModal = ({ onClose }) => {
                         variant="outline"
                         onClick={() => setIsEditing(false)}
                         className="flex-1 rounded-xl"
+                        disabled={isSaving}
                       >
                         Cancel
                       </Button>
@@ -256,10 +264,14 @@ const PlayerNameModal = ({ onClose }) => {
                     <Button
                       onClick={handleSave}
                       className="flex-1 btn-game btn-primary rounded-xl"
-                      disabled={!playerName.trim()}
+                      disabled={!playerName.trim() || isSaving}
                     >
-                      <Check className="mr-2 h-4 w-4" />
-                      Save Name
+                      {isSaving ? (
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                      ) : (
+                        <Check className="mr-2 h-4 w-4" />
+                      )}
+                      {isSaving ? 'Checking...' : 'Save Name'}
                     </Button>
                   </div>
                 </div>
