@@ -722,7 +722,13 @@ export default function GamePage() {
         {/* Profile Screen */}
         <AnimatePresence>
           {showProfile && (
-            <ProfileScreen onClose={() => setShowProfile(false)} />
+            <ProfileScreen 
+              onClose={() => setShowProfile(false)} 
+              onEditName={() => {
+                setShowProfile(false);
+                setShowPlayerName(true);
+              }}
+            />
           )}
         </AnimatePresence>
 
