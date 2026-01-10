@@ -145,6 +145,85 @@ class SavePlayerDataRequest(BaseModel):
     data: dict  # Full player data object
 
 # ============================================================================
+# AUTHENTICATION MODELS
+# ============================================================================
+
+class RegisterRequest(BaseModel):
+    username: str
+    password: str
+    displayName: Optional[str] = None
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+class GoogleAuthRequest(BaseModel):
+    sessionId: str
+
+class AuthResponse(BaseModel):
+    success: bool
+    message: str
+    user: Optional[dict] = None
+    token: Optional[str] = None
+
+# ============================================================================
+# AUTHENTICATION HELPER FUNCTIONS
+# ============================================================================
+
+def hash_password(password: str) -> str:
+    """Hash a password using bcrypt"""
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+def verify_password(password: str, hashed: str) -> bool:
+    """Verify a password against its hash"""
+    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+
+def create_jwt_token(user_id: str, username: str) -> str:
+    """Create a JWT token for a user"""
+    payload = {
+        "user_id": user_id,
+        "username": username,
+        "exp": datetime.now(timezone.utc) + timedelta(days=SESSION_EXPIRY_DAYS),
+        "iat": datetime.now(timezone.utc)
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+def decode_jwt_token(token: str) -> Optional[dict]:
+    """Decode and validate a JWT token"""
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        return payload
+    except jwt.ExpiredSignatureError:
+        return None
+    except jwt.InvalidTokenError:
+        return None
+
+async def get_current_user(request: Request) -> Optional[dict]:
+    """Get the current user from the request (cookie or Authorization header)"""
+    # Try cookie first
+    token = request.cookies.get("session_token")
+    
+    # Try Authorization header as fallback
+    if not token:
+        auth_header = request.headers.get("Authorization")
+        if auth_header and auth_header.startswith("Bearer "):
+            token = auth_header[7:]
+    
+    if not token:
+        return None
+    
+    payload = decode_jwt_token(token)
+    if not payload:
+        return None
+    
+    # Get user from database
+    user = await db.users.find_one(
+        {"user_id": payload.get("user_id")},
+        {"_id": 0, "password_hash": 0}
+    )
+    return user
+
+# ============================================================================
 # GAME MANAGER - Handles all game state and connections
 # ============================================================================
 
