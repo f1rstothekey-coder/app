@@ -25,6 +25,10 @@ import gameSocket from '../services/gameSocket';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function GamePage() {
+  // Auth state
+  const { user, isAuthenticated, isLoading: authLoading, logout } = useAuth();
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  
   const [gameState, setGameState] = useState('menu'); // menu, modeSelect, mapSelect, playing, paused, online
   const [scores, setScores] = useState({ player1: 0, player2: 0 });
   const [currentPlayer, setCurrentPlayer] = useState(1);
@@ -40,6 +44,9 @@ export default function GamePage() {
   const [pointCap, setPointCap] = useState(10); // Points needed to win
   const [playerName, setPlayerName] = useState(getUserData().playerName || '');
   const [isLoading, setIsLoading] = useState(true); // Loading state for data sync
+  
+  // Get display name from auth user or local storage
+  const displayName = isAuthenticated && user ? user.displayName : playerName;
   
   // Initialize user data from backend on mount
   useEffect(() => {
@@ -59,6 +66,13 @@ export default function GamePage() {
     };
     loadData();
   }, []);
+
+  // Update player name when auth user changes
+  useEffect(() => {
+    if (isAuthenticated && user?.displayName) {
+      setPlayerName(user.displayName);
+    }
+  }, [isAuthenticated, user]);
   
   // Online multiplayer state
   const [isOnlineGame, setIsOnlineGame] = useState(false);
